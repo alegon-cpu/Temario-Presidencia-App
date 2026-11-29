@@ -10,6 +10,9 @@
 @font-face{font-family:Sora;font-weight:700;font-display:swap;src:url(fonts/sora-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Literata;font-weight:400;font-display:swap;src:url(fonts/literata-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Literata;font-weight:400;font-style:italic;font-display:swap;src:url(fonts/literata-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(fonts/literata-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
 
 /* VOICE everyday study app: calm, orderly, encouraging
@@ -18,7 +21,7 @@
    COLOUR white ground, deep crimson sidebar, one hue per bloque, saffron for what's next
    TYPE Sora 700 for titles + Inter for text
    LAYOUT sidebar + main on laptop; top bar with menu and stacked content on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141113);--ink:light-dark(#1c1416,#f1ecee);--soft:light-dark(#6b5f63,#b3a8ac);--line:light-dark(#e8e1e3,#2e2629);--panel:light-dark(#faf7f8,#1c181a);--side:light-dark(#7d1020,#33090f);--sideink:#fff;--acc:#f2b705;--crim:#a3172d}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151216);--ink:light-dark(#1e1a1d,#eeeaec);--soft:light-dark(#6a6166,#aca3a8);--line:light-dark(#e9e4e6,#2c272c);--panel:light-dark(#f8f6f7,#1d191e);--side:light-dark(#5c0e1c,#210a10);--sideink:#fff;--acc:#f2b705;--crim:light-dark(#a3172d,#d2475c);--velvet:#4b0b16;--brass:#c49a4c;--read:'Literata',Georgia,serif}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -279,6 +282,64 @@ kbd{font:600 13px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 .fcs{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
 .fcs summary{cursor:pointer;font-weight:600;font-size:15px}
 .fcs p{margin:8px 0 0;color:var(--crim);font-weight:600}
+/* ---- Rediseño 2.3: el hemiciclo como pieza central, tapicería granate y latón; lectura en serif ---- */
+.hhead{display:grid;gap:2px;margin-bottom:18px}
+.hhead .lead{margin-top:6px}
+.chamber{position:relative;border-radius:24px;background:radial-gradient(130% 100% at 50% 105%,#6a1424 0%,var(--velvet) 62%);color:#fff;padding:20px clamp(14px,3vw,36px) 18px;box-shadow:inset 0 0 0 1px rgba(196,154,76,.4)}
+.chstats{display:flex;gap:8px 22px;flex-wrap:wrap;font-size:14px;color:rgba(255,255,255,.72)}
+.chstats b{font:700 19px Sora,sans-serif;color:#fff;margin-right:5px;font-variant-numeric:tabular-nums}
+.fig.hemi{min-height:0;aspect-ratio:2.05/1;max-width:980px;margin:8px auto 0}
+.seat{fill:var(--c);stroke:var(--c);stroke-width:1.2;cursor:pointer;transition:stroke-width .12s}
+.seat.s0{fill-opacity:.26;stroke-opacity:.9}
+.seat.s1{fill-opacity:.62;stroke-opacity:1}
+.seat.s2{fill-opacity:1;stroke:#fff;stroke-opacity:.85}
+.seat:hover{stroke:#fff;stroke-width:2.6;stroke-opacity:1}
+.tribuna{stroke:var(--brass);stroke-width:2;stroke-linecap:round;opacity:.85}
+.hnum{font-family:Sora,sans-serif;font-weight:700;fill:#fff}
+.hcap{font-size:13px;fill:rgba(255,255,255,.72)}
+.chtip{min-height:24px;text-align:center;margin:8px 0 0;font-size:15px;color:rgba(255,255,255,.88)}
+.chtip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
+.chtip span{color:rgba(255,255,255,.6);margin-left:6px;font-size:13.5px}
+.chkey{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:rgba(255,255,255,.72);margin-top:8px}
+.chkey i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1.2px solid var(--brass)}
+.chkey .k0{background:rgba(196,154,76,.2)}
+.chkey .k1{background:rgba(196,154,76,.62)}
+.chkey .k2{background:var(--brass);border-color:#fff}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(16em,1fr));gap:0 26px;margin:20px 0 6px}
+.grp2{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:1px 10px;padding:13px 2px 12px;border-bottom:1px solid var(--line);text-decoration:none}
+.grp2 i{grid-row:1/3;align-self:center;width:12px;height:12px;border-radius:50%;background:var(--g)}
+.grp2 .gn{grid-column:2;grid-row:1;font-size:12.5px;color:var(--soft)}
+.grp2 strong{grid-column:2;grid-row:2;font-size:15.5px;line-height:1.3}
+.grp2 .gs{grid-column:3;grid-row:1/3;align-self:center;font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.grp2 .gbar{grid-column:2/4;grid-row:3;display:flex;height:5px;border-radius:3px;overflow:hidden;margin-top:9px;background:color-mix(in srgb,var(--g) 16%,var(--line))}
+.grp2 .gbar b{background:var(--g)}
+.grp2 .gbar u{background:color-mix(in srgb,var(--g) 50%,transparent)}
+.grp2 .gp{grid-column:2/4;grid-row:4;font-size:12.5px;color:var(--soft);margin-top:4px}
+.grp2:hover strong{color:var(--crim)}
+.homeacts{margin-top:18px}
+.cont{background:var(--velvet);box-shadow:inset 0 0 0 1px rgba(196,154,76,.35)}
+.cont.alt{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.cont.alt small{color:var(--crim);opacity:1}
+.cont.rep{background:#1f6b47;box-shadow:none}
+.cont.bmc{background:var(--ink);color:var(--bg);box-shadow:none}
+.brand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center}
+.brand img{grid-row:span 2;border-radius:9px}
+.nav a.on,.side .tl a.on{background:rgba(255,255,255,.13);color:#fff;box-shadow:inset 3px 0 0 var(--brass)}
+.nav a.on .badge{background:var(--acc);color:#2a1a00}
+.side summary .tn{flex:1;min-width:0}
+.side summary .tc{font-size:12.5px;font-weight:500;opacity:.6;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border:0}
+.side .tl b.st1{color:#f6d28a}
+.side .tl b.st2{color:var(--brass)}
+.lead{font-family:var(--read);font-size:18px;line-height:1.6}
+.md p,.md li,.head p,.fc .notes,.qz p{font-family:var(--read)}
+.md p,.md li{font-size:17px;line-height:1.72}
+.md strong{font-weight:600}
+.md em{font-style:italic}
+.mdt,.mdt td,.mdt th{font-family:Inter,system-ui,sans-serif}
+.ap summary small{font-family:var(--read);font-size:14.5px}
+.head{box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+@media(max-width:600px){.chamber{border-radius:18px;padding:14px 10px}.chstats{justify-content:center}.groups{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){.home,.two{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.ph::after{display:none}}
 @media(max-width:860px){.tb{display:none}.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--side);color:#fff;padding:10px 16px}.top b{font-family:Sora,sans-serif}.top button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600}.side{display:none;position:fixed;inset:64px 0 0 0;z-index:9}.side.open{display:block}}
 @media(max-width:600px){.dock{right:8px;left:8px;bottom:8px;justify-content:center}.dock .pomo span,.dock .lbl{display:none}.phases{grid-template-columns:minmax(0,1fr)}.fig{min-height:250px}table{font-size:13px}th,td{padding:7px 5px}.pn a{max-width:100%}}
@@ -296,7 +357,7 @@ kbd{font:600 13px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
   </header>
   <div class="top"><b>Temario Presidencia</b><button id="menu" type="button">Menú</button></div>
   <aside class="side" id="side">
-    <div class="brand">Temario Presidencia<small>Tu formación para gobernar</small></div>
+    <div class="brand"><img src="icon.png" alt="" width="38" height="38"><span>Temario Presidencia</span><small>Tu formación para gobernar</small></div>
     <input class="search" id="q" type="search" placeholder="Buscar un tema…" aria-label="Buscar un tema">
     <nav class="nav" id="nav"></nav>
     <div class="sep"></div>
@@ -518,7 +579,8 @@ function drawTree(){
     const items=b.t.filter(x=>!q||(x[1]+" "+x[2]+" "+x[0]).toLowerCase().includes(q));
     if(!items.length)return"";
     const open=q||cur.b===b.id?" open":"";
-    return `<details${open}><summary><span class="dot" style="background:${b.c}"></span>${b.id==="0"?"Tema 0":b.k}: ${esc(b.name)}</summary><div class="tl">${items.map(x=>`<a href="#tema-${x[0]}" class="${cur.v==="tema-"+x[0]?"on":""}"><b>${x[0]}</b><span>${esc(x[1])}</span></a>`).join("")}</div></details>`;
+    const dn=b.t.filter(x=>sOf(x[0])===2).length;
+    return `<details${open}><summary><span class="dot" style="background:${b.c}"></span><span class="tn">${b.id==="0"?"Tema 0":b.id}. ${esc(b.name)}</span><span class="tc">${dn}/${b.t.length}</span></summary><div class="tl">${items.map(x=>`<a href="#tema-${x[0]}" class="${cur.v==="tema-"+x[0]?"on":""}"><b class="st${sOf(x[0])}" style="--c:${b.c}">${x[0]}</b><span>${esc(x[1])}</span></a>`).join("")}</div></details>`;
   }).join("");
 }
 function drawNav(){
@@ -528,32 +590,73 @@ function drawNav(){
 
 function vHome(){
   const done=T.filter(x=>sOf(x.n)===2).length,doing=T.filter(x=>sOf(x.n)===1).length;
-  const nx=T.find(x=>sOf(x.n)<2);
-  return `<h1>Tu hemiciclo de estudio</h1>
-  <p class="lead">Cada escaño es un tema. Se colorea a medida que lo estudias: claro si está pendiente, medio si lo estás estudiando, intenso cuando lo dominas. Pulsa cualquier escaño para abrir su tema.</p>
-  <div class="homeacts" style="margin-top:4px">${st.last?`<a class="cont" href="#${esc(st.last.h)}" data-go="last"><small>Continuar donde lo dejaste</small><strong>${esc(st.last.t)}</strong><span>${st.last.sec?esc(st.last.sec):"Vuelves a la misma altura de la página"}</span></a>`:""}${(dueCards().length+dueRevs().length)?`<a class="cont" href="#repaso" style="background:#2a8a5a"><small>Repaso de hoy</small><strong>${dueCards().length} tarjetas · ${dueRevs().length} temas</strong><span>Unos minutos de repaso fijan lo que ya estudiaste</span></a>`:""}${st.bm.length?`<a class="cont" href="#marcadores" style="background:var(--ink);color:var(--bg)"><small>Marcadores</small><strong>${esc(st.bm[0].t)}</strong><span>${st.bm.length} guardado${st.bm.length>1?"s":""}</span></a>`:""}</div>
-  <div class="home">
-    <div><div class="fig" id="hemi" role="img" aria-label="Hemiciclo con 115 escaños, uno por tema"></div>
-    <p class="ts">${done} dominados · ${doing} en estudio · ${T.length-done-doing} pendientes</p></div>
-    <div><div class="legend">${B.map(b=>{const k=b.t.filter(x=>sOf(x[0])===2).length,p=Math.round(k/b.t.length*100);return `<a class="lrow" href="#tema-${b.t[0][0]}"><span>${b.id==="0"?"Tema 0":b.id}. ${esc(b.name)}</span><em>${k} / ${b.t.length}</em><div class="bar"><i style="width:${p}%;background:${b.c}"></i></div></a>`}).join("")}</div>
-    ${nx?`<a class="next" href="#tema-${nx.n}"><small>Siguiente tema</small><strong>${lbl(nx.n)}. ${esc(nx.t)}</strong><span>${esc(nx.d)}</span></a>`:""}</div>
+  const nx=T.find(x=>sOf(x.n)<2),dc=dueCards().length,dr=dueRevs().length;
+  return `<div class="hhead"><h1>Tu hemiciclo</h1><p class="lead">Un escaño por tema: ${T.length} escaños para ${T.length} temas. Cada bloque ocupa su bancada y sus escaños se encienden a medida que los estudias.</p></div>
+  <div class="chamber">
+    <div class="chstats"><span><b>${done}</b> dominados</span><span><b>${doing}</b> en estudio</span><span><b>${T.length-done-doing}</b> pendientes</span></div>
+    <div class="fig hemi" id="hemi" role="img" aria-label="Hemiciclo de ${T.length} escaños, uno por tema. ${done} dominados."></div>
+    <p class="chtip" id="chtip" aria-live="polite">Pasa por un escaño para ver su tema; púlsalo para abrirlo.</p>
+    <div class="chkey"><span><i class="k0"></i>Pendiente</span><span><i class="k1"></i>Estudiando</span><span><i class="k2"></i>Dominado</span></div>
   </div>
-  <div class="cards"><a class="card" href="#plan-0"><strong>Plan 0</strong><span>Cómo organizarte sin agobiarte: rutina, fases por años, checklists y recursos.</span></a><a class="card" href="#indice"><strong>Índice del temario</strong><span>Los 115 temas por bloques y qué incluirá cada uno.</span></a><a class="card" href="#tema-0"><strong>Empieza por el Tema 0</strong><span>Nóminas, IVA, contratos, pensiones y papeleo explicados desde cero.</span></a></div>`;
+  <div class="groups">${B.map(b=>{const k=b.t.filter(x=>sOf(x[0])===2).length,e=b.t.filter(x=>sOf(x[0])===1).length,n=b.t.length;return `<a class="grp2" href="#tema-${b.t[0][0]}" style="--g:${b.c}"><i></i><span class="gn">${b.id==="0"?"Tema 0":"Bloque "+b.id}</span><strong>${esc(b.name)}</strong><span class="gs">${n} escaño${n>1?"s":""}</span><span class="gbar"><b style="width:${k/n*100}%"></b><u style="width:${e/n*100}%"></u></span><span class="gp">${k} de ${n} dominados</span></a>`}).join("")}</div>
+  <div class="homeacts">${st.last?`<a class="cont" href="#${esc(st.last.h)}" data-go="last"><small>Continuar donde lo dejaste</small><strong>${esc(st.last.t)}</strong><span>${st.last.sec?esc(st.last.sec):"Vuelves a la misma altura de la página"}</span></a>`:""}${nx?`<a class="cont alt" href="#tema-${nx.n}"><small>Siguiente tema</small><strong>${lbl(nx.n)}. ${esc(nx.t)}</strong><span>${esc(nx.d)}</span></a>`:""}${(dc+dr)?`<a class="cont rep" href="#repaso"><small>Repaso de hoy</small><strong>${dc} tarjeta${dc===1?"":"s"} y ${dr} tema${dr===1?"":"s"}</strong><span>Unos minutos de repaso fijan lo que ya estudiaste</span></a>`:""}${st.bm.length?`<a class="cont bmc" href="#marcadores"><small>Marcadores</small><strong>${esc(st.bm[0].t)}</strong><span>${st.bm.length} guardado${st.bm.length>1?"s":""}</span></a>`:""}</div>
+  <div class="cards"><a class="card" href="#plan-0"><strong>Plan 0</strong><span>Cómo organizarte sin agobiarte: rutina, fases por años, checklists y recursos.</span></a><a class="card" href="#indice"><strong>Índice del temario</strong><span>Los ${T.length} temas por bloques y qué incluirá cada uno.</span></a><a class="card" href="#tema-0"><strong>Empieza por el Tema 0</strong><span>Nóminas, IVA, contratos, pensiones y papeleo explicados desde cero.</span></a></div>`;
+}
+// Disposición de un hemiciclo real: filas concéntricas con la misma separación entre escaños en todas direcciones,
+// tantos escaños como temas (se recalcula sola si cambia el número de temas) y cada bloque en su propia bancada.
+function hemiLayout(N){
+  const ri=.4;let R=2,s=1;
+  for(R=2;R<=30;R++){s=(1-ri)/(R-1);let cap=0;for(let i=0;i<R;i++)cap+=Math.floor(Math.PI*(ri+i*s)/s)+1;if(cap>=N)break}
+  const radii=Array.from({length:R},(_,i)=>ri+i*s),raw=radii.map(r=>Math.PI*r/s+1),sum=raw.reduce((a,b)=>a+b,0);
+  const ideal=raw.map(x=>x*N/sum),ks=ideal.map(Math.floor);
+  let left=N-ks.reduce((a,b)=>a+b,0);
+  ideal.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([_,i])=>{if(left>0){ks[i]++;left--}});
+  const pts=[];
+  radii.forEach((r,i)=>{const k=ks.at(i);for(let j=0;j<k;j++){const a=k>1?Math.PI-j*Math.PI/(k-1):Math.PI/2;pts.push({a,r,x:r*Math.cos(a),y:r*Math.sin(a)})}});
+  // de izquierda a derecha por ángulo: así cada bloque forma una cuña (su bancada), como en el Congreso
+  pts.sort((p,q)=>q.a-p.a||p.r-q.r);
+  return {pts,seat:s*.42,ri};
+}
+// Reparte los escaños entre bloques como en los gráficos de parlamentos: en cada fila, cada bloque recibe su parte
+// proporcional y las fronteras quedan a la misma altura en todas las filas (bancadas en cuña). Cada bloque acaba con
+// exactamente tantos escaños como temas tiene.
+function hemiSeats(){
+  const N=T.length,L=hemiLayout(N),byR=new Map();
+  for(const p of L.pts){const k=p.r.toFixed(6);if(!byR.has(k))byR.set(k,[]);byR.get(k).push(p)}
+  const R=[...byR.values()].map(row=>row.sort((a,b)=>b.a-a.a));
+  const sizes=B.map(b=>b.t.length),G=sizes.length,cum=[];let c=0;for(const z of sizes){c+=z;cum.push(c)}
+  const A=R.map(row=>{const k=row.length;let prev=0;return cum.map(cg=>{const e=Math.round(k*cg/N),v=e-prev;prev=e;return v})});
+  for(let g=0;g<G-1;g++){
+    let diff=sizes.at(g)-A.reduce((t,row)=>t+row.at(g),0);
+    const order=R.map((row,i)=>{const f=row.length*cum.at(g)/N;return [f-Math.floor(f),i]}).sort((x,y)=>diff>0?y[0]-x[0]:x[0]-y[0]);
+    for(let guard=0;diff!==0&&guard<2000;guard++){
+      for(const [,i] of order){
+        if(diff===0)break;
+        const row=A.at(i);
+        if(diff>0){let h=g+1;while(h<G&&row[h]===0)h++;if(h<G){row[g]++;row[h]--;diff--}}
+        else if(diff<0&&row[g]>0){row[g]--;row[g+1]++;diff++}
+      }
+    }
+  }
+  const byG=Array.from({length:G},()=>[]);
+  R.forEach((row,i)=>{let j=0;A.at(i).forEach((n,g)=>{for(let t=0;t<n;t++)byG.at(g).push(row[j++])})});
+  const out=[];
+  byG.forEach((ps,g)=>{ps.sort((p,q)=>q.a-p.a||p.r-q.r);const b=B.at(g);ps.forEach((p,t)=>{const x=byN(b.t.at(t)[0]);out.push({p,x})})});
+  return {seats:out,seat:L.seat,ri:L.ri};
 }
 function drawHemi(){
   const s=document.getElementById("hemi");if(!s)return;
+  const tip=document.getElementById("chtip"),base=tip?tip.textContent:"";
   const draw=()=>{
-    const W=s.clientWidth,H=s.clientHeight,N=T.length,R=7;
-    const cx=W/2,cy=H-14,rO=Math.min(W/2-10,H-26),rI=rO*.46,d=(rO-rI)/(R-1);
-    const radii=Array.from({length:R},(_,i)=>rI+i*d),sum=radii.reduce((a,b)=>a+b,0);
-    let ks=radii.map(r=>Math.round(N*r/sum));ks[R-1]+=N-ks.reduce((a,b)=>a+b,0);
-    const pts=[];radii.forEach((r,i)=>{const k=ks.at(i);for(let j=0;j<k;j++){const a=Math.PI-(j+.5)/k*Math.PI;pts.push({a,r,x:cx+r*Math.cos(a),y:cy-r*Math.sin(a)})}});
-    pts.sort((p,q)=>q.a-p.a||p.r-q.r);
-    const sr=Math.max(3,Math.min(d*.42,(Math.PI*rI/ks[0])*.42));
-    const done=T.filter(x=>sOf(x.n)===2).length;
-    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${pts.map((p,i)=>{const x=T.at(i),v=sOf(x.n),op=[.22,.6,1].at(v);return `<circle class="seat" style="animation-delay:${(i*6)}ms" data-n="${x.n}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${sr.toFixed(1)}" fill="${x.b.c}" fill-opacity="${op}" stroke="${x.b.c}" stroke-width="1"><title>${lbl(x.n)}. ${esc(x.t)} · ${SN[v]}</title></circle>`}).join("")}<text x="${cx}" y="${cy-rI*.42}" text-anchor="middle" font-family="Sora,sans-serif" font-weight="700" font-size="${Math.max(22,rI*.42)}" fill="currentColor">${done}</text><text x="${cx}" y="${cy-rI*.42+22}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">de ${T.length} temas dominados</text></svg>`;
+    const W=s.clientWidth,H=s.clientHeight,N=T.length,L=hemiSeats();
+    const m=10,Rpx=Math.min((W-2*m)/(2+2*L.seat),(H-8)/(1+2*L.seat)),cx=W/2,cy=H-4;
+    const done=T.filter(x=>sOf(x.n)===2).length,sr=L.seat*Rpx;
+    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="tribuna" x1="${cx-Rpx-sr}" x2="${cx+Rpx+sr}" y1="${cy}" y2="${cy}"/>${L.seats.map(({p,x},i)=>{const v=sOf(x.n);return `<circle class="seat s${v}" style="--c:${x.b.c};animation-delay:${i*5}ms" data-n="${x.n}" cx="${(cx+p.x*Rpx).toFixed(1)}" cy="${(cy-sr-p.y*Rpx).toFixed(1)}" r="${(sr*.98).toFixed(1)}"/>`}).join("")}
+    <text class="hnum" x="${cx}" y="${cy-L.ri*Rpx*.36}" text-anchor="middle" font-size="${Math.max(30,L.ri*Rpx*.5).toFixed(0)}">${done}</text><text class="hcap" x="${cx}" y="${cy-L.ri*Rpx*.36+22}" text-anchor="middle">de ${N} temas dominados</text></svg>`;
   };
   if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);draw();
+  s.onmouseover=e=>{const c=e.target.closest(".seat");if(!c||!tip)return;const x=byN(+c.dataset.n);tip.innerHTML=`<i style="background:${x.b.c}"></i><b>${lbl(x.n)}.</b> ${esc(x.t)} <span>${x.b.id==="0"?"Vida adulta":"Bloque "+x.b.id+" · "+esc(x.b.name)} · ${SN[sOf(x.n)]}</span>`};
+  s.onmouseleave=()=>{if(tip)tip.textContent=base};
 }
 
 function ckGroup(key,g,items){
@@ -664,6 +767,7 @@ function vTema(n){
 
 // ---------- Novedades (cambiar en cada versión, junto con package.json y CHANGELOG.txt) ----------
 const NOVEDADES=[
+["2.3.0","Nuevo diseño",["El hemiciclo es ahora como el de un parlamento de verdad: filas alineadas con la misma separación entre escaños, un escaño por tema (se ajusta solo si cambia el número de temas) y cada bloque en su bancada","Al pasar por un escaño ves su tema, su bloque y su estado","Bloques presentados como grupos parlamentarios, con sus escaños y su progreso","Nuevo diseño: tapicería granate y detalles en latón, menú lateral más limpio con el progreso de cada bloque","Los temas se leen en Literata, una letra pensada para textos largos"]],
 ["2.2.0","Tema 0 desarrollado a fondo",["Los 36 apartados del Tema 0 ahora están explicados a fondo: idea en una frase, explicación paso a paso, ejemplos con cuentas, cómo hacer cada trámite, errores típicos y preguntas para comprobar que lo entiendes","Más ejemplos resueltos: nómina línea a línea, baja médica, indemnizaciones, paro, factura de autónomo, préstamo, tarjeta revolving, hipoteca y presupuesto"]],
 ["2.1.0","El Tema 0, completo",["El Tema 0 «La vida adulta desde cero» ya tiene todo su contenido: 36 apartados con datos de noviembre de 2026","Nóminas calculadas paso a paso, tablas de IVA, IRPF, cotizaciones, despidos y alquiler","Autoevaluación de 25 preguntas, glosario y caso práctico «Si fueras presidente»","30 tarjetas listas para añadir a tu repaso con un clic","El buscador (Ctrl+K) encuentra también dentro de los apartados: prueba «TAE» o «finiquito»"]],
 ["2.0.1","Revisión de seguridad",["Actualizada la librería que descomprime las actualizaciones (adm-zip 0.6.1), que tenía fallos de seguridad conocidos","La limpieza de la carpeta Libreta solo puede borrar archivos .md de esa carpeta","El programa publicado es idéntico, byte a byte, al código del repositorio"]],

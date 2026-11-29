@@ -1,6 +1,13 @@
 Temario Presidencia: novedades de cada versión
 (la más nueva arriba)
 
+v2.3.0
+- El hemiciclo es ahora como el de un parlamento de verdad: filas alineadas con la misma separación entre escaños, un escaño por tema (se ajusta solo si cambia el número de temas) y cada bloque en su bancada.
+- Al pasar por un escaño ves su tema, su bloque y su estado.
+- Bloques presentados como grupos parlamentarios, con sus escaños y su progreso.
+- Nuevo diseño: tapicería granate y detalles en latón, menú lateral más limpio con el progreso de cada bloque.
+- Los temas se leen en Literata, una letra pensada para textos largos.
+
 v2.2.0
 - Los 36 apartados del Tema 0 ahora están explicados a fondo: idea en una frase, explicación paso a paso, ejemplos con cuentas, cómo hacer cada trámite, errores típicos y preguntas para comprobar que lo entiendes.
 - Más ejemplos resueltos: nómina línea a línea, baja médica, indemnizaciones, paro, factura de autónomo, préstamo, tarjeta revolving, hipoteca y presupuesto.
