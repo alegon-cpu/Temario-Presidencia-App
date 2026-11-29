@@ -3,3 +3,5 @@ dist/
 *.zip
 *.sha256
 notes.md
+instalador/
+*.exe

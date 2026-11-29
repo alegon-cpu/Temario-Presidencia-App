@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, Menu, nativeTheme, net, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, nativeTheme, net, dialog, Tray, Notification, globalShortcut, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 // Se carga antes del modo instalador (que desactiva leer dentro del .asar)
@@ -8,7 +8,9 @@ const AdmZip = require('adm-zip');
 const VERSION = app.getVersion(); // sale de package.json: solo hay que cambiarla allí
 const EXE_NAME = U.APP_NAME + '.exe';
 const WORK_NAME = 'temario-presidencia-update';
-let win = null, libWin = null;
+const WIN = process.platform === 'win32';
+let win = null, libWin = null, splash = null, tray = null, quitting = false;
+app.setAppUserModelId('io.github.alegon-cpu.temario-presidencia');
 
 // ---------- Modo instalador ----------
 // Para actualizar, la app vieja abre la versión NUEVA (ya descomprimida en Temp) con --tp-install.
@@ -40,24 +42,26 @@ async function runInstaller() {
       if (d.isDirectory()) copyDir(x, y); else fs.copyFileSync(x, y);
     }
   };
+  const ps = cmd => require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd], { windowsHide: true, timeout: 20000, stdio: 'ignore' });
   let ok = false, err = '';
   for (let t = 0; t < 25 && !ok; t++) {
     try { copyDir(src, dst); ok = true; }
     catch (e) {
       err = (e.code || '') + ' ' + e.message; L('reintento ' + (t + 1) + ': ' + err);
       // Algún proceso viejo del programa sigue usando los archivos: se cierra
-      if (t === 4 && process.platform === 'win32') {
-        try {
-          require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-            `Get-Process | Where-Object { $_.Id -ne ${process.pid} -and $_.Path -and $_.Path.StartsWith('${dst.replace(/'/g, "''")}\\', [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force`],
-            { windowsHide: true, timeout: 20000, stdio: 'ignore' });
-          L('procesos viejos cerrados');
-        } catch (e2) { L('no se pudieron cerrar procesos viejos: ' + e2.message); }
+      if (t === 4 && WIN) {
+        try { ps(`Get-Process | Where-Object { $_.Id -ne ${process.pid} -and $_.Path -and $_.Path.StartsWith('${dst.replace(/'/g, "''")}\\', [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force`); L('procesos viejos cerrados'); }
+        catch (e2) { L('no se pudieron cerrar procesos viejos: ' + e2.message); }
       }
       await sleep(1500);
     }
   }
   L(ok ? 'copiado ok' : 'no se pudo copiar: ' + err);
+  // Si se instaló con el instalador, Windows enseña la versión en «Aplicaciones instaladas»: se pone al día
+  if (ok && WIN) {
+    try { ps(`Get-ChildItem 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall' | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -like '${U.APP_NAME}*' } | ForEach-Object { Set-ItemProperty $_.PSPath -Name DisplayVersion -Value '${VERSION}'; Set-ItemProperty $_.PSPath -Name DisplayName -Value '${U.APP_NAME} ${VERSION}' }`); L('versión apuntada en Windows'); }
+    catch (e) { L('no se pudo apuntar la versión: ' + e.message); }
+  }
   if (relaunch) {
     const exe = path.join(dst, EXE_NAME);
     if (!fs.existsSync(exe)) L('no existe ' + exe);
@@ -76,77 +80,339 @@ async function runInstaller() {
   app.exit(0);
 }
 
-app.on('second-instance', () => {
-  if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
-});
-
-// Registro de la actualización: si la app arranca justo después de actualizarse, lo apunta
-const workDir = () => path.join(app.getPath('temp'), WORK_NAME);
-function logAfterUpdate(m) {
-  try {
-    const lg = path.join(workDir(), 'update.log');
-    if (Date.now() - fs.statSync(lg).mtimeMs < 5 * 60 * 1000) fs.appendFileSync(lg, new Date().toTimeString().slice(0, 8) + ' ' + m + '\r\n');
-  } catch (e) {}
-}
-
-app.whenReady().then(() => {
-  if (INSTALLER) return;
-  logAfterUpdate('arranca la app ' + VERSION);
-  Menu.setApplicationMenu(null);
-  win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 900, minHeight: 600, title: U.APP_NAME + ' ' + VERSION,
-    icon: path.join(__dirname, 'icon.png'), show: false,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#141113' : '#ffffff',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false }
-  });
-  // Los enlaces externos se abren en el navegador, nunca dentro de la app
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) { e.preventDefault(); if (/^https:\/\//i.test(url)) shell.openExternal(url); } });
-  win.once('ready-to-show', () => { win.maximize(); win.show(); });
-  win.loadFile(path.join(__dirname, 'index.html'));
-  win.on('closed', () => { win = null; if (libWin && !libWin.isDestroyed()) libWin.close(); });
-});
-// Ajustes de las ventanas (tamaño y posición de la libreta)
+// ---------- Ajustes del programa (config.json en la carpeta de la app) ----------
+let cfg = {};
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
-const readCfg = () => { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')) || {}; } catch (e) { return {}; } };
-const writeCfg = c => { try { fs.writeFileSync(cfgFile(), JSON.stringify(c, null, 2)); } catch (e) {} };
+function loadCfg() { try { cfg = JSON.parse(fs.readFileSync(cfgFile(), 'utf8')) || {}; } catch (e) { cfg = {}; } cfg = Object.assign({ closeToTray: true, globalKeys: true, theme: 'system' }, cfg); }
+function saveCfg() { try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch (e) {} }
 function boundsVisible(b) {
   const { screen } = require('electron');
   return !!b && screen.getAllDisplays().some(d => { const a = d.workArea; return b.x < a.x + a.width - 80 && b.x + b.width > a.x + 80 && b.y >= a.y - 10 && b.y < a.y + a.height - 60; });
 }
-app.on('window-all-closed', () => { app.quit(); setTimeout(() => app.exit(0), 4000); });
+const dark = () => nativeTheme.shouldUseDarkColors;
+const bg = () => dark() ? '#141113' : '#ffffff';
+const overlay = () => dark() ? { color: '#141113', symbolColor: '#f1ecee', height: 44 } : { color: '#ffffff', symbolColor: '#1c1416', height: 44 };
+function paintWindows() {
+  for (const w of BrowserWindow.getAllWindows()) {
+    if (w.isDestroyed() || w === splash) continue;
+    w.setBackgroundColor(bg());
+    try { if (w === win) w.setTitleBarOverlay(overlay()); } catch (e) {}
+  }
+}
+nativeTheme.on('updated', paintWindows);
+
+const webPrefs = spell => ({ preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: !!spell });
+const ICON = () => path.join(__dirname, 'icon.png');
+// Los enlaces externos se abren en el navegador, nunca dentro de la app
+function guard(w) {
+  w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) { e.preventDefault(); if (/^https:\/\//i.test(url)) shell.openExternal(url); } });
+  w.webContents.on('context-menu', (e, p) => contextMenu(w, p));
+  w.webContents.setVisualZoomLevelLimits(1, 1);
+}
+const send = (ch, d, w = win) => { if (w && !w.isDestroyed()) w.webContents.send(ch, d); };
+function showMain(hash) {
+  if (!win || win.isDestroyed()) { openMain(); }
+  else { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+  if (hash) send('nav', hash);
+}
+
+// ---------- Ventana de bienvenida y ventana principal ----------
+const HIDDEN = process.argv.includes('--oculta');
+function openSplash() {
+  splash = new BrowserWindow({ width: 440, height: 280, frame: false, resizable: false, skipTaskbar: true, show: false, center: true,
+    backgroundColor: '#7d1020', icon: ICON(), webPreferences: { sandbox: true, contextIsolation: true } });
+  splash.loadFile(path.join(__dirname, 'splash.html'), { query: { v: VERSION } });
+  splash.once('ready-to-show', () => { if (splash && !splash.isDestroyed()) splash.show(); });
+  splash.on('closed', () => { splash = null; });
+}
+function openMain(hidden) {
+  const b = cfg.bounds;
+  win = new BrowserWindow(Object.assign({ width: 1440, height: 900 }, boundsVisible(b) ? b : {}, {
+    minWidth: 900, minHeight: 600, title: U.APP_NAME, icon: ICON(), show: false, backgroundColor: bg(),
+    titleBarStyle: 'hidden', titleBarOverlay: overlay(), webPreferences: webPrefs(true)
+  }));
+  guard(win);
+  const t0 = Date.now();
+  win.once('ready-to-show', () => {
+    if (hidden) { if (splash) splash.close(); return; }
+    setTimeout(() => {
+      if (!win || win.isDestroyed()) return;
+      if (cfg.maximized !== false) win.maximize();
+      win.show(); win.focus();
+      if (splash && !splash.isDestroyed()) splash.close();
+    }, Math.max(0, 1100 - (Date.now() - t0)));
+  });
+  win.loadFile(path.join(__dirname, 'index.html'));
+  const keepBounds = () => { if (!win || win.isDestroyed()) return; cfg.maximized = win.isMaximized(); if (!win.isMaximized() && !win.isMinimized()) cfg.bounds = win.getBounds(); saveCfg(); };
+  win.on('resized', keepBounds); win.on('moved', keepBounds); win.on('maximize', keepBounds); win.on('unmaximize', keepBounds);
+  // Cerrar la ventana la deja en la bandeja (si está activado); para salir del todo, «Salir» en el menú o en la bandeja
+  win.on('close', e => {
+    send('app:flush');
+    if (quitting || !cfg.closeToTray || !tray) return;
+    e.preventDefault(); win.hide();
+    if (!cfg.trayHintShown) { cfg.trayHintShown = true; saveCfg(); notify('Temario Presidencia sigue abierto', 'Está junto al reloj, en la bandeja. Para cerrarlo del todo: clic derecho en su icono > Salir.'); }
+  });
+  win.on('closed', () => { win = null; if (libWin && !libWin.isDestroyed()) libWin.close(); });
+}
+app.on('second-instance', () => showMain());
+
+app.whenReady().then(() => {
+  if (INSTALLER) return;
+  loadCfg();
+  nativeTheme.themeSource = ['light', 'dark'].includes(cfg.theme) ? cfg.theme : 'system';
+  try { const lg = path.join(app.getPath('temp'), WORK_NAME, 'update.log'); if (Date.now() - fs.statSync(lg).mtimeMs < 5 * 60 * 1000) fs.appendFileSync(lg, new Date().toTimeString().slice(0, 8) + ' arranca la app ' + VERSION + '\r\n'); } catch (e) {}
+  Menu.setApplicationMenu(null);
+  if (!HIDDEN) openSplash();
+  openMain(HIDDEN);
+  makeTray();
+  registerKeys();
+});
+app.on('window-all-closed', () => { quitting = true; app.quit(); setTimeout(() => app.exit(0), 4000); });
+app.on('before-quit', () => { quitting = true; });
+function quitAll() { quitting = true; send('app:flush'); setTimeout(() => { app.quit(); setTimeout(() => app.exit(0), 4000); }, 250); }
+
+// ---------- Bandeja del sistema ----------
+let due = 0;
+function trayMenu() {
+  return Menu.buildFromTemplate([
+    { label: 'Abrir Temario Presidencia', click: () => showMain() },
+    { label: due ? `Repaso de hoy (${due})` : 'Repaso de hoy', click: () => showMain('repaso') },
+    { label: 'Abrir la libreta', click: () => { showMain(); send('lib:open'); } },
+    { label: 'Empezar temporizador', click: () => { showMain(); send('menu', 'pomo'); } },
+    { type: 'separator' },
+    { label: 'Salir', click: quitAll }
+  ]);
+}
+function makeTray() {
+  try {
+    tray = new Tray(nativeImage.createFromPath(ICON()).resize({ width: 16, height: 16 }));
+    tray.setToolTip(U.APP_NAME);
+    tray.setContextMenu(trayMenu());
+    tray.on('click', () => { if (win && win.isVisible() && win.isFocused()) win.hide(); else showMain(); });
+  } catch (e) { tray = null; }
+}
+function notify(title, body, hash) {
+  if (!Notification.isSupported()) return;
+  const n = new Notification({ title, body, icon: ICON() });
+  n.on('click', () => showMain(hash));
+  n.show();
+}
+// ---------- Atajos globales (funcionan aunque estés en otro programa) ----------
+function registerKeys() {
+  globalShortcut.unregisterAll();
+  if (!cfg.globalKeys) return;
+  try {
+    globalShortcut.register('CommandOrControl+Alt+T', () => { if (win && win.isVisible() && win.isFocused()) win.hide(); else showMain(); });
+    globalShortcut.register('CommandOrControl+Alt+L', () => { showMain(); send('lib:open'); });
+  } catch (e) {}
+}
+app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch (e) {} });
 
 // ---------- IPC ----------
 const h = (ch, fn) => ipcMain.handle(ch, async (e, ...a) => { try { return { ok: true, v: await fn(...a, e) }; } catch (err) { return { ok: false, error: err.message || String(err) }; } });
 h('app:version', () => VERSION);
+h('app:quit', () => quitAll());
+h('sys:get', () => ({ closeToTray: cfg.closeToTray, globalKeys: cfg.globalKeys, theme: cfg.theme, openAtLogin: WIN ? app.getLoginItemSettings().openAtLogin : false, dataDir: dataDir(), platform: process.platform }));
+h('sys:set', o => {
+  o = o || {};
+  if ('closeToTray' in o) cfg.closeToTray = !!o.closeToTray;
+  if ('globalKeys' in o) { cfg.globalKeys = !!o.globalKeys; registerKeys(); }
+  if ('theme' in o) { cfg.theme = ['light', 'dark'].includes(o.theme) ? o.theme : 'system'; nativeTheme.themeSource = cfg.theme; paintWindows(); }
+  if ('openAtLogin' in o && WIN) app.setLoginItemSettings({ openAtLogin: !!o.openAtLogin, args: ['--oculta'] });
+  saveCfg(); return true;
+});
+h('sys:notify', o => notify(String(o.title || U.APP_NAME), String(o.body || ''), o.hash ? String(o.hash) : null));
+h('sys:status', o => { due = Math.max(0, parseInt(o && o.due, 10) || 0); if (tray) { tray.setToolTip(U.APP_NAME + (due ? ` · ${due} para repasar hoy` : '')); tray.setContextMenu(trayMenu()); } });
+h('win:zoom', (f, e) => { f = Math.min(1.6, Math.max(0.7, +f || 1)); e.sender.setZoomFactor(f); return f; });
+h('win:fullscreen', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.setFullScreen(!w.isFullScreen()); });
+
+// Menú principal (botón de la barra de título): lo que es del programa se hace aquí; lo demás lo hace la página
+h('menu:app', (o, e) => {
+  const w = BrowserWindow.fromWebContents(e.sender), go = id => () => send('menu', id, w);
+  const z = e.sender.getZoomFactor();
+  const theme = t => () => { cfg.theme = t; nativeTheme.themeSource = t; saveCfg(); paintWindows(); send('menu', 'theme', w); };
+  Menu.buildFromTemplate([
+    { label: 'Nueva pestaña', accelerator: 'Ctrl+T', click: go('newtab') },
+    { label: 'Buscar…', accelerator: 'Ctrl+K', click: go('palette') },
+    { type: 'separator' },
+    { label: 'Exportar apuntes y tarjetas…', accelerator: 'Ctrl+E', click: go('export') },
+    { label: 'Imprimir apuntes…', accelerator: 'Ctrl+P', click: go('print') },
+    { label: 'Abrir la carpeta de datos', click: () => shell.openPath(dataDir()) },
+    { label: 'Guardar copia de seguridad…', click: go('backup') },
+    { type: 'separator' },
+    { label: 'Ver', submenu: [
+      { label: 'Tema claro', type: 'radio', checked: cfg.theme === 'light', click: theme('light') },
+      { label: 'Tema oscuro', type: 'radio', checked: cfg.theme === 'dark', click: theme('dark') },
+      { label: 'Como Windows', type: 'radio', checked: cfg.theme === 'system', click: theme('system') },
+      { type: 'separator' },
+      { label: 'Aumentar texto', accelerator: 'Ctrl+=', click: () => e.sender.setZoomFactor(Math.min(1.6, z + 0.1)) },
+      { label: 'Reducir texto', accelerator: 'Ctrl+-', click: () => e.sender.setZoomFactor(Math.max(0.7, z - 0.1)) },
+      { label: 'Tamaño normal', accelerator: 'Ctrl+0', click: () => e.sender.setZoomFactor(1) },
+      { type: 'separator' },
+      { label: 'Pantalla completa', accelerator: 'F11', click: () => { if (w) w.setFullScreen(!w.isFullScreen()); } }
+    ] },
+    { type: 'separator' },
+    { label: 'Buscar actualizaciones', click: go('update') },
+    { label: 'Ajustes y novedades', click: go('settings') },
+    { label: 'Acerca de Temario Presidencia', click: go('about') },
+    { type: 'separator' },
+    { label: 'Salir', accelerator: 'Ctrl+Q', click: quitAll }
+  ]).popup({ window: w, x: Math.round((o && o.x) || 8), y: Math.round((o && o.y) || 44) });
+});
+// Clic derecho: copiar y pegar, ortografía, y acciones del temario
+function contextMenu(w, p) {
+  const items = [], ctx = d => () => send('ctx', d, w);
+  const local = p.linkURL && p.linkURL.startsWith('file://') && p.linkURL.includes('#');
+  if (local && w === win) items.push({ label: 'Abrir en pestaña nueva', click: ctx({ act: 'newtab', hash: p.linkURL.split('#')[1] }) }, { type: 'separator' });
+  if (p.isEditable) {
+    for (const s of (p.dictionarySuggestions || []).slice(0, 5)) items.push({ label: s, click: () => w.webContents.replaceMisspelling(s) });
+    if (p.misspelledWord) items.push({ label: 'Añadir al diccionario', click: () => w.webContents.session.addWordToSpellCheckerDictionary(p.misspelledWord) }, { type: 'separator' });
+    items.push({ label: 'Deshacer', role: 'undo' }, { label: 'Rehacer', role: 'redo' }, { type: 'separator' }, { label: 'Cortar', role: 'cut' }, { label: 'Copiar', role: 'copy' }, { label: 'Pegar', role: 'paste' }, { label: 'Seleccionar todo', role: 'selectAll' });
+  } else if (p.selectionText && p.selectionText.trim()) {
+    const t = p.selectionText.trim();
+    items.push({ label: 'Copiar', role: 'copy' });
+    if (w === win) items.push({ label: 'Llevar a la libreta', click: ctx({ act: 'tolib', text: t.slice(0, 5000) }) }, { label: `Buscar «${t.length > 24 ? t.slice(0, 24) + '…' : t}» en el temario`, click: ctx({ act: 'search', text: t.slice(0, 80) }) });
+  } else if (w === win && !local) {
+    items.push({ label: 'Guardar marcador aquí', click: ctx({ act: 'bookmark' }) }, { label: 'Abrir la libreta', click: ctx({ act: 'lib' }) }, { label: 'Buscar…', click: ctx({ act: 'palette' }) });
+  }
+  if (items.length) Menu.buildFromTemplate(items).popup({ window: w });
+}
+
+// ---------- Carpeta de datos (Documentos\Temario Presidencia) ----------
+function dataDir() { return cfg.dataDir || path.join(app.getPath('documents'), U.APP_NAME); }
+function writeAtomic(f, txt) { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = f + '.tmp'; fs.writeFileSync(t, txt); fs.renameSync(t, f); }
+const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
+h('data:load', () => { const d = dataDir(); return { dir: d, datos: readJson(path.join(d, 'datos.json')), libreta: readJson(path.join(d, 'libreta.json')) }; });
+// Copia diaria de seguridad (se guardan las 14 últimas)
+function dailyCopy(d, txt) {
+  try {
+    const cd = path.join(d, 'Copias'), f = path.join(cd, 'datos-' + new Date().toISOString().slice(0, 10) + '.json');
+    if (fs.existsSync(f)) return;
+    writeAtomic(f, txt);
+    const old = fs.readdirSync(cd).filter(x => /^datos-\d{4}-\d\d-\d\d\.json$/.test(x)).sort();
+    for (const x of old.slice(0, Math.max(0, old.length - 14))) fs.unlinkSync(path.join(cd, x));
+  } catch (e) {}
+}
+function saveDatos(txt) { const d = dataDir(); writeAtomic(path.join(d, 'datos.json'), txt); dailyCopy(d, txt); }
+h('data:save', txt => { saveDatos(String(txt)); return true; });
+ipcMain.on('data:saveSync', (e, txt) => { try { saveDatos(String(txt)); e.returnValue = true; } catch (err) { e.returnValue = false; } });
+// La libreta se guarda entera y, además, cada página como un archivo .md que puedes abrir con cualquier programa
+const safeName = s => (String(s || 'Sin título').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Sin título');
+function saveLibreta(txt) {
+  const d = dataDir(); writeAtomic(path.join(d, 'libreta.json'), txt);
+  let lib; try { lib = JSON.parse(txt); } catch (e) { return; }
+  const md = path.join(d, 'Libreta'); fs.mkdirSync(md, { recursive: true });
+  const want = new Set();
+  for (const p of lib.pages || []) {
+    let n = safeName(p.title) + '.md', i = 2; while (want.has(n)) n = safeName(p.title) + ` (${i++}).md`;
+    want.add(n);
+    const body = '# ' + (p.title || 'Sin título') + '\n\n' + (p.tema != null ? `_Tema ${p.tema}_\n\n` : '') + (p.body || '') + '\n';
+    const f = path.join(md, n);
+    try { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== body) fs.writeFileSync(f, body); } catch (e) {}
+  }
+  // Se borran solo los .md que hizo la app y ya no son de ninguna página
+  const made = path.join(md, '.hechas-por-la-app.json'), before = readJson(made) || [];
+  for (const n of before) if (!want.has(n)) { try { fs.unlinkSync(path.join(md, n)); } catch (e) {} }
+  try { fs.writeFileSync(made, JSON.stringify([...want])); } catch (e) {}
+}
+h('lib:save', txt => { saveLibreta(String(txt)); return true; });
+ipcMain.on('lib:saveSync', (e, txt) => { try { saveLibreta(String(txt)); e.returnValue = true; } catch (err) { e.returnValue = false; } });
+h('data:reveal', () => shell.openPath(dataDir()));
+h('data:choose', async e => {
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender) || win, { title: 'Elige dónde guardar tus datos', properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const from = dataDir(), to = path.join(r.filePaths[0], U.APP_NAME);
+  if (path.resolve(to) === path.resolve(from)) return to;
+  fs.mkdirSync(to, { recursive: true });
+  // Se copian los datos a la carpeta nueva (la vieja se deja como estaba, por seguridad)
+  if (fs.existsSync(from)) fs.cpSync(from, to, { recursive: true, force: false, errorOnExist: false });
+  cfg.dataDir = to; saveCfg();
+  return to;
+});
+
+// ---------- Exportar: PDF, Word, imprimir y CSV ----------
+const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function docHtml(doc) {
+  const css = `body{font:11.5pt/1.55 'Segoe UI',Calibri,Arial,sans-serif;color:#1c1416;margin:0}h1{font-size:22pt;color:#7d1020;margin:0 0 4pt}h2{font-size:15pt;color:#7d1020;margin:22pt 0 6pt;border-bottom:1.5pt solid #a3172d;padding-bottom:3pt;page-break-after:avoid}h3{font-size:12.5pt;margin:14pt 0 4pt;page-break-after:avoid}p{margin:0 0 7pt;white-space:pre-wrap}.m{color:#6b5f63;font-size:10pt;margin-bottom:18pt}`;
+  const body = (doc.sections || []).map(s => `<h2>${escH(s.h)}</h2>` + (s.items || []).map(it => (it.h ? `<h3>${escH(it.h)}</h3>` : '') + (it.p || []).map(x => `<p>${escH(x)}</p>`).join('')).join('')).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>${escH(doc.title)}</title><style>${css}</style></head><body><h1>${escH(doc.title)}</h1><p class="m">${escH(doc.sub || '')}</p>${body}</body></html>`;
+}
+async function printWindow(doc) {
+  const f = path.join(app.getPath('temp'), 'temario-presidencia-exportar.html');
+  fs.writeFileSync(f, docHtml(doc));
+  const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, javascript: false } });
+  await w.loadFile(f);
+  return w;
+}
+async function saveDialog(e, title, name, ext, label) {
+  const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender) || win, { title, defaultPath: path.join(app.getPath('documents'), name + '.' + ext), filters: [{ name: label, extensions: [ext] }] });
+  return r.canceled ? null : r.filePath;
+}
+async function buildDocx(doc) {
+  const D = require('docx');
+  const P = (text, o) => new D.Paragraph(Object.assign({ children: [new D.TextRun({ text: String(text || '') })], spacing: { after: 120 } }, o || {}));
+  const kids = [P(doc.title, { heading: D.HeadingLevel.TITLE }), P(doc.sub || '', { spacing: { after: 300 } })];
+  for (const s of doc.sections || []) {
+    kids.push(P(s.h, { heading: D.HeadingLevel.HEADING_1 }));
+    for (const it of s.items || []) {
+      if (it.h) kids.push(P(it.h, { heading: D.HeadingLevel.HEADING_2 }));
+      for (const x of it.p || []) for (const line of String(x).split('\n')) kids.push(P(line));
+    }
+  }
+  const d = new D.Document({ creator: U.APP_NAME, title: String(doc.title || ''), styles: { default: { document: { run: { font: 'Calibri', size: 23 } } } }, sections: [{ children: kids }] });
+  return D.Packer.toBuffer(d);
+}
+async function exportDoc(fmt, doc, e, target) {
+  doc = doc || {}; const name = safeName(doc.file || doc.title || 'Apuntes');
+  if (fmt === 'csv') {
+    const f = target || await saveDialog(e, 'Exportar tarjetas', name, 'csv', 'Tarjetas (CSV)'); if (!f) return null;
+    fs.writeFileSync(f, '﻿' + String(doc.csv || '')); return f;
+  }
+  if (fmt === 'print') { const w = await printWindow(doc); w.webContents.print({}, () => { if (!w.isDestroyed()) w.close(); }); return true; }
+  if (fmt === 'pdf') {
+    const f = target || await saveDialog(e, 'Exportar a PDF', name, 'pdf', 'PDF'); if (!f) return null;
+    const w = await printWindow(doc);
+    try { const buf = await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { top: 0.8, bottom: 0.8, left: 0.8, right: 0.8 }, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8pt;width:100%;text-align:center;color:#888"><span class="pageNumber"></span> / <span class="totalPages"></span></div>' }); fs.writeFileSync(f, buf); }
+    finally { if (!w.isDestroyed()) w.close(); }
+    return f;
+  }
+  if (fmt === 'docx') {
+    const f = target || await saveDialog(e, 'Exportar a Word', name, 'docx', 'Documento de Word'); if (!f) return null;
+    fs.writeFileSync(f, await buildDocx(doc));
+    return f;
+  }
+  throw new Error('Formato desconocido.');
+}
+h('export:doc', (fmt, doc, e) => exportDoc(fmt, doc, e));
+h('file:show', f => { f = String(f || ''); if (path.isAbsolute(f) && fs.existsSync(f)) shell.showItemInFolder(f); });
+// Solo para las pruebas automáticas: exporta sin preguntar dónde
+if (process.env.TP_TEST_EXPORT_DIR) h('test:export', (fmt, doc, e) => exportDoc(fmt, doc, e, path.join(process.env.TP_TEST_EXPORT_DIR, 'prueba.' + fmt)));
+
 // ---------- Libreta en ventana aparte ----------
 h('lib:open', top => {
   if (libWin && !libWin.isDestroyed()) { libWin.setAlwaysOnTop(!!top); if (libWin.isMinimized()) libWin.restore(); libWin.show(); libWin.focus(); return true; }
-  const b = readCfg().libBounds;
+  const b = cfg.libBounds;
   libWin = new BrowserWindow(Object.assign({ width: 520, height: 780 }, boundsVisible(b) ? b : {}, {
-    minWidth: 360, minHeight: 420, title: 'Libreta · ' + U.APP_NAME, icon: path.join(__dirname, 'icon.png'), alwaysOnTop: !!top, show: false,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#141113' : '#ffffff',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true }
+    minWidth: 360, minHeight: 420, title: 'Libreta · ' + U.APP_NAME, icon: ICON(), alwaysOnTop: !!top, show: false,
+    backgroundColor: bg(), autoHideMenuBar: true, webPreferences: webPrefs(true)
   }));
-  libWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  libWin.webContents.on('will-navigate', e => e.preventDefault());
+  guard(libWin);
   libWin.once('ready-to-show', () => libWin.show());
   libWin.loadFile(path.join(__dirname, 'index.html'), { hash: 'libreta-ventana' });
-  libWin.on('close', () => { const c = readCfg(); c.libBounds = libWin.getBounds(); writeCfg(c); });
+  libWin.on('close', () => { cfg.libBounds = libWin.getBounds(); saveCfg(); send('app:flush', null, libWin); });
   libWin.on('closed', () => { libWin = null; });
   return true;
 });
 h('lib:top', (top, e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.setAlwaysOnTop(!!top); });
+
 // ---------- Copia de seguridad ----------
 h('backup:save', async (json, e) => {
-  const d = new Date().toISOString().slice(0, 10);
-  const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender) || win, { title: 'Guardar copia de seguridad', defaultPath: path.join(app.getPath('documents'), 'temario-presidencia-copia-' + d + '.json'), filters: [{ name: 'Copia de Temario Presidencia', extensions: ['json'] }] });
-  if (r.canceled || !r.filePath) return null;
-  fs.writeFileSync(r.filePath, String(json));
-  return r.filePath;
+  const f = await saveDialog(e, 'Guardar copia de seguridad', 'temario-presidencia-copia-' + new Date().toISOString().slice(0, 10), 'json', 'Copia de Temario Presidencia');
+  if (!f) return null; fs.writeFileSync(f, String(json)); return f;
 });
 h('backup:open', async e => {
-  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender) || win, { title: 'Recuperar una copia', properties: ['openFile'], filters: [{ name: 'Copia de Temario Presidencia', extensions: ['json'] }] });
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender) || win, { title: 'Recuperar una copia', properties: ['openFile'], defaultPath: dataDir(), filters: [{ name: 'Copia de Temario Presidencia', extensions: ['json'] }] });
   if (r.canceled || !r.filePaths[0]) return null;
   if (fs.statSync(r.filePaths[0]).size > 30 * 1024 * 1024) throw new Error('El archivo es demasiado grande.');
   return fs.readFileSync(r.filePaths[0], 'utf8');
@@ -156,13 +422,13 @@ h('backup:open', async e => {
 function installDir() { return path.dirname(process.execPath); }
 // ¿Se está abriendo desde dentro del .zip? (Windows y WinRAR lo sacan a una carpeta temporal)
 function fromArchive() {
-  if (process.platform !== 'win32' || !app.isPackaged) return false;
+  if (!WIN || !app.isPackaged) return false;
   const exe = process.execPath.toLowerCase(), tmp = path.resolve(app.getPath('temp')).toLowerCase() + path.sep;
   return exe.startsWith(tmp) || /[\\/](rar\$ex|temp\d*_|7z[a-z0-9]*)[^\\/]*[\\/]/i.test(process.execPath);
 }
 // Solo se instala sola en Windows, con la app empaquetada y su carpeta con permiso de escritura
 function canSelfUpdate() {
-  if (process.platform !== 'win32' || !app.isPackaged || fromArchive()) return false;
+  if (!WIN || !app.isPackaged || fromArchive()) return false;
   const t = path.join(installDir(), '.tp-write-test');
   try { fs.writeFileSync(t, 'ok'); fs.unlinkSync(t); return true; } catch (e) { return false; }
 }
@@ -183,7 +449,7 @@ h('update:check', async () => {
     if (r.ok) j = await r.json();
   } catch (e) {}
   if (!j) j = await latestViaWeb();
-  const asset = (j.assets || []).find(a => /windows.*\.zip$/i.test(a.name)) || null;
+  const asset = (j.assets || []).find(a => /windows\.zip$/i.test(a.name)) || null;
   shaUrl = null;
   if (asset) { const s = (j.assets || []).find(a => a.name === asset.name + '.sha256'); shaUrl = s ? s.browser_download_url : null; }
   return { current: VERSION, tag: j.tag_name, name: j.name || j.tag_name, body: String(j.body || '').slice(0, 5000),
@@ -235,7 +501,7 @@ let prepared = null, prepPromise = null;
 async function prepareUpdate(url, sender) {
   if (!canSelfUpdate()) throw new Error('Esta copia no se puede actualizar sola.');
   if (prepared && prepared.url === url && noAsar(() => fs.existsSync(prepared.src))) return prepared;
-  const work = workDir();
+  const work = path.join(app.getPath('temp'), WORK_NAME);
   noAsar(() => fs.rmSync(work, { recursive: true, force: true }));
   fs.mkdirSync(work, { recursive: true });
   const zip = path.join(work, 'update.zip');
@@ -273,7 +539,7 @@ let installing = false;
 h('update:install', async (url, e) => {
   const p = await (prepPromise || prepareUpdate(url, e.sender));
   await launchInstaller(p, true);
-  installing = true;
+  installing = true; quitting = true;
   setTimeout(() => { for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.destroy(); app.quit(); setTimeout(() => app.exit(0), 3000); }, 300);
   return true;
 });

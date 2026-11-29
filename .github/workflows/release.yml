@@ -1,6 +1,6 @@
 name: Publicar versión
 
-# Cuando cambia la versión en package.json (en main), construye la app para Windows
+# Cuando cambia la versión en package.json (en main), construye la app para Windows (zip e instalador)
 # y crea la Release vX.Y.Z. Si esa versión ya está publicada, no hace nada.
 on:
   push:
@@ -38,8 +38,9 @@ jobs:
   construir:
     needs: version
     if: needs.version.outputs.skip != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # En Windows: así el .exe lleva su icono y el instalador se hace sin trucos
+    runs-on: windows-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,17 +53,17 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       - name: Pruebas
         run: node test-app.js
-      - name: Construir (Windows)
-        run: |
-          F=$(bash build.sh | tail -1)
-          # Huella del paquete: la app la comprueba antes de instalar la actualización
-          shasum -a 256 "$F" > "$F.sha256"
-          ls -la "$F" "$F.sha256"
+      - name: Construir el zip y el instalador
+        # La huella (.sha256) de cada paquete la crea build.js: la app la comprueba antes de instalar una actualización
+        run: node build.js --instalador
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
         with:
           name: paquete-win
           path: |
-            Temario-Presidencia-*.zip
+            Temario-Presidencia-*-Windows.zip
+            Temario-Presidencia-*-Instalador.exe
             Temario-Presidencia-*.sha256
           if-no-files-found: error
 
@@ -83,7 +84,7 @@ jobs:
         run: |
           ls -la paquetes
           # sin el paquete de Windows y su huella no se publica (es lo que usan las actualizaciones automáticas)
-          ls paquetes/*-Windows.zip paquetes/*-Windows.zip.sha256 >/dev/null
+          ls paquetes/*-Windows.zip paquetes/*-Windows.zip.sha256 paquetes/*-Instalador.exe >/dev/null
           bash release-notes.sh > notes.md
           cat notes.md
           gh release create "v$V" paquetes/* --target "$GITHUB_SHA" \

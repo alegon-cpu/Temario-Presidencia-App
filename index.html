@@ -30,8 +30,55 @@ h2{font-size:24px;margin-top:8px}
 h3{font-size:18px}
 a{color:inherit}
 button{font:inherit;cursor:pointer}
-.app{display:grid;grid-template-columns:290px minmax(0,1fr);height:100%}
-.side{background:var(--side);color:var(--sideink);overflow-y:auto;padding:22px 16px 40px}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);grid-template-rows:44px minmax(0,1fr);height:100%}
+.tb{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding:0 8px;background:var(--bg);border-bottom:1px solid var(--line);-webkit-app-region:drag;user-select:none;min-width:0}
+body.desk .tb{padding-right:150px}
+.tbb{-webkit-app-region:no-drag;width:36px;height:34px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--ink);flex:none}
+.tbb:hover{background:var(--panel)}
+.tbb svg{width:18px;height:18px}
+.tbb img{border-radius:6px}
+body:not(.desk) .deskonly{display:none}
+.tabs{-webkit-app-region:no-drag;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto;min-width:0;margin-left:6px;padding:4px 0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 12px;border-radius:9px;max-width:220px;min-width:110px;cursor:default;color:var(--soft);font-size:13.5px;font-weight:500;flex:0 1 220px}
+.tab:hover{background:var(--panel);color:var(--ink)}
+.tab.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.tab i{width:8px;height:8px;border-radius:50%;flex:none}
+.tab span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.tx{width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:inherit;font-size:16px;line-height:1;flex:none;opacity:.7}
+.tx:hover{background:var(--line);opacity:1}
+.tnew{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--soft);font-size:20px;flex:none}
+.tnew:hover{background:var(--panel);color:var(--ink)}
+.tbs{-webkit-app-region:no-drag;margin-left:auto;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font-size:13.5px;flex:none;min-width:180px}
+.tbs svg{width:16px;height:16px}
+.tbs kbd{margin-left:auto;font-size:11.5px}
+.tbs:hover{color:var(--ink)}
+.ovtop{place-items:start center;padding-top:12vh}
+.ovtop .box{width:min(640px,100%);gap:10px}
+.pin{font-size:18px;padding:12px 14px}
+.plist{max-height:52vh;overflow:auto;display:grid;gap:2px}
+.pit{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer}
+.pit i{width:10px;height:10px;border-radius:50%}
+.pit small{color:var(--soft);font-size:12.5px;white-space:nowrap}
+.pit.on,.pit:hover{background:color-mix(in srgb,var(--crim) 12%,var(--bg))}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;background:var(--panel)}
+.seg button{min-height:40px;padding:6px 16px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600}
+.seg button.on{background:var(--crim);color:#fff}
+#view.enter{animation:viewin .22s ease-out}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.seat{animation:seatin .4s ease-out backwards}
+@keyframes seatin{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.seat{transform-box:fill-box;transform-origin:center}
+body{user-select:none}
+.wrap,.libbody,.libtitle,input,textarea,.notes{user-select:text}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--soft) 40%,transparent);border-radius:8px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--soft) 65%,transparent)}
+::-webkit-scrollbar-track{background:transparent}
+.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);background-clip:padding-box}
+button,label,summary,.tab{cursor:default}
+a{cursor:pointer}
+.side{grid-row:2;background:var(--side);color:var(--sideink);overflow-y:auto;padding:22px 16px 40px}
 .brand{font-family:Sora,sans-serif;font-weight:700;font-size:20px;line-height:1.15;padding:0 8px 14px}
 .brand small{display:block;font:500 13px Inter,sans-serif;opacity:.75;margin-top:4px}
 .search{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;margin-bottom:12px}
@@ -50,7 +97,7 @@ button{font:inherit;cursor:pointer}
 .side .tl b{font-weight:600;min-width:2.2em;flex:none}
 .sep{height:1px;background:rgba(255,255,255,.2);margin:14px 8px}
 .top{display:none}
-main{overflow-y:auto;height:100%}
+main{grid-row:2;overflow-y:auto;height:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:clamp(22px,3.5vw,48px) max(4vw,16px) 80px}
 .lead{font-size:17px;color:var(--soft);max-width:68ch;margin:12px 0 0}
 .home{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;margin-top:24px;align-items:start}
@@ -203,13 +250,20 @@ input.f{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10
 .radio input{width:20px;height:20px;margin-top:2px;accent-color:var(--crim)}
 kbd{font:600 13px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--panel)}
 @media(max-width:1000px){.home,.two{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.ph::after{display:none}}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--side);color:#fff;padding:10px 16px}.top b{font-family:Sora,sans-serif}.top button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600}.side{display:none;position:fixed;inset:64px 0 0 0;z-index:9}.side.open{display:block}}
+@media(max-width:860px){.tb{display:none}.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--side);color:#fff;padding:10px 16px}.top b{font-family:Sora,sans-serif}.top button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600}.side{display:none;position:fixed;inset:64px 0 0 0;z-index:9}.side.open{display:block}}
 @media(max-width:600px){.dock{right:8px;left:8px;bottom:8px;justify-content:center}.dock .pomo span,.dock .lbl{display:none}.phases{grid-template-columns:minmax(0,1fr)}.fig{min-height:250px}table{font-size:13px}th,td{padding:7px 5px}.pn a{max-width:100%}}
-@media(prefers-reduced-motion:reduce){.seat{transition:none}}
+@media(prefers-reduced-motion:reduce){.seat{transition:none;animation:none}#view.enter{animation:none}.lib{transition:none}}
 </style>
 </head>
 <body>
 <div class="app">
+  <header class="tb" id="tb">
+    <button type="button" class="tbb deskonly" id="appmenu" title="Menú" aria-label="Menú"><img src="icon.png" alt="" width="22" height="22"></button>
+    <button type="button" class="tbb" id="navback" title="Atrás (Alt+←)" aria-label="Atrás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button type="button" class="tbb" id="navfwd" title="Adelante (Alt+→)" aria-label="Adelante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Pestañas"></div>
+    <button type="button" class="tbs" id="tbsearch" title="Buscar (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button>
+  </header>
   <div class="top"><b>Temario Presidencia</b><button id="menu" type="button">Menú</button></div>
   <aside class="side" id="side">
     <div class="brand">Temario Presidencia<small>Tu formación para gobernar</small></div>
@@ -413,7 +467,7 @@ const PH=[["Año 1 · Las bases","El Estado y la Constitución, economía básic
 const RES=[["Estado","Constitución española comentada (web del Congreso)","Texto oficial"],["Estado","Canal Parlamento y archivo de vídeo del Congreso","Vídeo"],["Economía","Cursos de introducción a la economía en Coursera, edX o UNED Abierta","Curso gratis"],["Economía","Por qué fracasan los países, de Acemoglu y Robinson","Libro"],["Economía","Informes y datos del INE, Banco de España y AIReF","Datos oficiales"],["Historia","Una historia de la España contemporánea (Juan Pablo Fusi o Santos Juliá)","Libro"],["Historia","Documentales de RTVE Play sobre la Transición","Vídeo"],["UE y mundo","Cursos sobre la Unión Europea en MiriadaX o edX","Curso gratis"],["UE y mundo","Web oficial de la UE, apartado «Instituciones»","Texto oficial"],["Pensamiento","Pensar rápido, pensar despacio, de Daniel Kahneman","Libro"],["Actualidad","Dos periódicos de línea editorial opuesta, cada día","Prensa"],["Actualidad","Podcasts de actualidad política y económica de distintas líneas","Audio"],["Práctica","Ligas de debate universitario, Model UN y consejos de la juventud","Actividad"]];
 
 const st=(()=>{let o={};try{o=JSON.parse(localStorage.getItem("temario-pres")||"{}")||{}}catch(e){}o.s=o.s||{};o.c=o.c||{};o.n=o.n||{};return o})();
-const save=()=>{try{localStorage.setItem("temario-pres",JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem("temario-pres",JSON.stringify(st))}catch(e){}onSaved()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sOf=n=>st.s[n]||0;
 const SN=["Pendiente","Estudiando","Dominado"];
@@ -462,7 +516,7 @@ function drawHemi(){
     pts.sort((p,q)=>q.a-p.a||p.r-q.r);
     const sr=Math.max(3,Math.min(d*.42,(Math.PI*rI/ks[0])*.42));
     const done=T.filter(x=>sOf(x.n)===2).length;
-    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${pts.map((p,i)=>{const x=T.at(i),v=sOf(x.n),op=[.22,.6,1].at(v);return `<circle class="seat" data-n="${x.n}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${sr.toFixed(1)}" fill="${x.b.c}" fill-opacity="${op}" stroke="${x.b.c}" stroke-width="1"><title>${lbl(x.n)}. ${esc(x.t)} · ${SN[v]}</title></circle>`}).join("")}<text x="${cx}" y="${cy-rI*.42}" text-anchor="middle" font-family="Sora,sans-serif" font-weight="700" font-size="${Math.max(22,rI*.42)}" fill="currentColor">${done}</text><text x="${cx}" y="${cy-rI*.42+22}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">de ${T.length} temas dominados</text></svg>`;
+    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${pts.map((p,i)=>{const x=T.at(i),v=sOf(x.n),op=[.22,.6,1].at(v);return `<circle class="seat" style="animation-delay:${(i*6)}ms" data-n="${x.n}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${sr.toFixed(1)}" fill="${x.b.c}" fill-opacity="${op}" stroke="${x.b.c}" stroke-width="1"><title>${lbl(x.n)}. ${esc(x.t)} · ${SN[v]}</title></circle>`}).join("")}<text x="${cx}" y="${cy-rI*.42}" text-anchor="middle" font-family="Sora,sans-serif" font-weight="700" font-size="${Math.max(22,rI*.42)}" fill="currentColor">${done}</text><text x="${cx}" y="${cy-rI*.42+22}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">de ${T.length} temas dominados</text></svg>`;
   };
   if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);draw();
 }
@@ -529,6 +583,7 @@ function vTema(n){
 
 // ---------- Novedades (cambiar en cada versión, junto con package.json y CHANGELOG.txt) ----------
 const NOVEDADES=[
+["2.0.0","Ahora es un programa de verdad",["Instalador para Windows con accesos directos en el escritorio y en el menú Inicio","Barra de título propia con pestañas (Ctrl+T, Ctrl+W, Ctrl+clic) y botones de atrás y adelante","Buscador de temas y acciones (Ctrl+K), menú principal y clic derecho con «Llevar a la libreta»","Tema claro u oscuro, pantalla de bienvenida y animaciones","Icono en la bandeja, avisos de Windows para repasar, abrir al encender el PC y atajos globales (Ctrl+Alt+T, Ctrl+Alt+L)","Tus datos en Documentos\\Temario Presidencia, con copia diaria y la libreta en archivos .md","Exportar apuntes y tarjetas a PDF, Word o CSV, e imprimir"]],
 ["1.1.0","Marcadores, libreta y repaso",["Marcadores: guarda el punto exacto por donde vas (Ctrl+D) y «Continuar donde lo dejaste»","Libreta con páginas, como panel superpuesto o en ventana aparte (Ctrl+L), vinculable a cada tema","Tarjetas de memoria por tema con repaso espaciado y sesiones mezcladas","Repaso espaciado de los temas dominados (1, 3, 7, 21, 60 y 120 días)","«Explícalo sin mirar» en cada tema","Temporizador Pomodoro y «Mi estudio» con racha y mapa de días","Copia de seguridad para guardar y recuperar todo tu progreso","Fuentes incluidas: la app funciona sin internet"]],
 ["1.0.0","Primera versión",["Hemiciclo de estudio: cada escaño es un tema y se colorea al estudiarlo","Plan 0 con rutina semanal, fases por años, checklists y recursos","Índice con el Tema 0 y los 114 temas en 9 bloques","Página para cada tema con su estructura, estado y notas","Actualización automática desde GitHub"]]
 ];
@@ -540,6 +595,7 @@ let VERSION=NOVEDADES[0][0],upd=null,updLater=null,bgVer=null,prepared=false,las
 const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),4200)};
 function vAjustes(){
   return `<h1>Ajustes y novedades</h1><p class="lead">Tienes la versión <strong>${esc(VERSION)}</strong> de Temario Presidencia.</p>
+  ${vSistema()}
   <section><h2>Actualizaciones</h2>
   ${API?`<label class="sw"><input type="checkbox" id="autoUpdate" ${st.cfg.autoUpdate?"checked":""}><span><strong>Actualizar automáticamente</strong><br><span class="ts">Si eliges «Más tarde», la versión nueva se descarga sola y se instala al cerrar la app.</span></span></label>
   <div class="row" style="justify-content:flex-start;margin-top:16px"><button type="button" class="b1" data-act="check">Buscar actualizaciones</button><button type="button" class="b2" data-act="page">Ver versiones en GitHub</button></div>
@@ -551,7 +607,7 @@ function vAjustes(){
   <label class="sw"><input type="checkbox" id="libtop2" ${st.cfg.libTop?"checked":""}><span><strong>Ventana de la libreta siempre encima</strong><br><span class="ts">Así se queda visible mientras lees el temario.</span></span></label>`:""}</section>
   <section><h2>Temporizador de estudio</h2><p>Método Pomodoro: un bloque de estudio y un descanso corto. Cada minuto de estudio cuenta en «Mi estudio».</p>
   <div class="row" style="justify-content:flex-start;align-items:center"><label class="ts" for="pw">Estudio (min)</label><input class="f" id="pw" type="number" min="1" max="90" value="${st.cfg.work}" style="width:6em"><label class="ts" for="pb">Descanso (min)</label><input class="f" id="pb" type="number" min="1" max="90" value="${st.cfg.brk}" style="width:6em"></div></section>
-  <section><h2>Atajos de teclado</h2><ul class="plain"><li><kbd>Ctrl</kbd> + <kbd>L</kbd> abrir o cerrar la libreta</li><li><kbd>Ctrl</kbd> + <kbd>D</kbd> guardar un marcador aquí</li><li><kbd>Ctrl</kbd> + <kbd>K</kbd> buscar un tema</li><li>En el repaso: <kbd>Espacio</kbd> muestra la respuesta y <kbd>1</kbd>–<kbd>4</kbd> la puntúan</li></ul></section>
+  <section><h2>Atajos de teclado</h2><ul class="plain"><li><kbd>Ctrl</kbd> + <kbd>L</kbd> abrir o cerrar la libreta</li><li><kbd>Ctrl</kbd> + <kbd>D</kbd> guardar un marcador aquí</li><li><kbd>Ctrl</kbd> + <kbd>K</kbd> buscar temas y acciones</li><li><kbd>Ctrl</kbd> + <kbd>T</kbd> nueva pestaña · <kbd>Ctrl</kbd> + <kbd>W</kbd> cerrarla · <kbd>Ctrl</kbd> + <kbd>Tab</kbd> cambiar</li><li><kbd>Ctrl</kbd> + clic en un enlace lo abre en pestaña nueva</li><li><kbd>Ctrl</kbd> + <kbd>E</kbd> exportar · <kbd>Ctrl</kbd> + <kbd>P</kbd> imprimir · <kbd>Ctrl</kbd> + <kbd>+</kbd>/<kbd>−</kbd> tamaño del texto</li><li><kbd>Alt</kbd> + <kbd>←</kbd>/<kbd>→</kbd> atrás y adelante</li><li>En el repaso: <kbd>Espacio</kbd> muestra la respuesta y <kbd>1</kbd>–<kbd>4</kbd> la puntúan</li></ul></section>
   <section><h2>Novedades</h2>${NOVEDADES.map(n=>`<div class="nov"><h3>Versión ${esc(n[0])}<span>${esc(n[1])}</span></h3><ul class="plain">${n[2].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</section>
   <section><h2>Tus datos</h2><p>Tu progreso, casillas, notas, tarjetas, marcadores y libreta se guardan en este ordenador, aparte del programa. Al actualizar no se pierden. Guarda una copia de vez en cuando por si cambias de ordenador.</p><div class="row" style="justify-content:flex-start"><button type="button" class="b1" data-act="export">${API?"Guardar copia de seguridad":"Copiar copia de seguridad"}</button>${API?`<button type="button" class="b2" data-act="import">Recuperar una copia</button>`:""}<button type="button" class="b2" data-act="reset">Borrar todo mi progreso</button></div></section>`;
 }
@@ -634,11 +690,20 @@ view.addEventListener("click",e=>{
   if(a.dataset.act==="check")checkUpd(true);
   if(a.dataset.act==="page"&&API)API.updatePage();
   if(a.dataset.act==="export")exportBackup();
+  if(a.dataset.act==="reveal"&&DESK)API.dataReveal();
+  if(a.dataset.act==="exportdoc")exportDialog();
+  if(a.dataset.act==="choose"&&DESK){API.dataChoose().then(async d=>{if(d){flushSync();dirtyD=true;dirtyL=true;flushD();flushL();await loadSys();dataDir=d;rerender();toast("Tus datos se guardan ahora en "+d)}}).catch(err=>toast("No se pudo cambiar: "+err.message))}
   if(a.dataset.act==="import")importBackup();
   if(a.dataset.act==="reset"){const o=overlay(`<h2>¿Borrar todo tu progreso?</h2><p>Se quitan los estados de los temas, las casillas marcadas y tus notas. No se puede deshacer.</p><div class="row"><button type="button" class="b2" data-u="no">Cancelar</button><button type="button" class="b1" data-u="yes">Borrar</button></div>`);
     o.addEventListener("click",ev=>{const b=ev.target.closest("[data-u]");if(!b)return;if(b.dataset.u==="yes"){st.s={};st.c={};st.n={};st.bm=[];st.cards={};st.rev={};st.log={};st.fey={};delete st.last;save();rerender();toast("Progreso borrado.")}closeOv()})}
 });
-view.addEventListener("change",e=>{if(e.target.id==="autoUpdate"){st.cfg.autoUpdate=e.target.checked;save()}});
+view.addEventListener("change",e=>{
+  if(e.target.id==="autoUpdate"){st.cfg.autoUpdate=e.target.checked;save()}
+  if(e.target.dataset.sys){sysSet({[e.target.dataset.sys]:e.target.checked})}
+  if(e.target.id==="remind"){st.cfg.remind=e.target.checked;save()}
+  if(e.target.id==="remindAt"&&/^\d\d:\d\d$/.test(e.target.value)){st.cfg.remindAt=e.target.value;delete st.cfg.lastRemind;save()}
+});
+view.addEventListener("click",e=>{const t=e.target.closest("[data-theme-set]");if(t){setTheme(t.dataset.themeSet).then(()=>{if(cur.v==="ajustes")rerender()})}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const o=document.getElementById("ov");if(o&&!o.querySelector("button:disabled"))closeOv()}});
 
 // ---------- Datos de estudio: marcadores, tarjetas, repasos, minutos ----------
@@ -666,6 +731,7 @@ function sectionHere(){let t="";for(const h of view.querySelectorAll("h2")){if(h
 // Continuar donde lo dejaste
 let lastSaveT=0;
 function trackLast(){
+  {const t=typeof curTab==="function"&&st.tabs?curTab():null;if(t)t.y=Math.round(mainEl.scrollTop)}
   if(["inicio","marcadores","ajustes","estudio","repaso"].includes(cur.v))return;
   st.last={h:cur.v,y:Math.round(mainEl.scrollTop),t:pageTitle(cur.v),sec:sectionHere(),d:Date.now()};
   if(Date.now()-lastSaveT>800){lastSaveT=Date.now();save()}
@@ -752,7 +818,7 @@ function drawPomo(){
   pomoBtn.className="pomo"+(pomo.on?(pomo.brk?" brk":" run"):"");
   pomoBtn.title=pomo.on?"Pausar":"Empezar "+st.cfg.work+" min de estudio";
 }
-function notify(t){toast(t);try{new Notification("Temario Presidencia",{body:t,silent:false})}catch(e){}}
+function notify(t){toast(t);if(API){API.notify({title:"Temario Presidencia",body:t}).catch(()=>{});return}try{new Notification("Temario Presidencia",{body:t,silent:false})}catch(e){}}
 function tick(){
   pomo.left--;
   if(!pomo.brk&&++pomo.acc>=60){pomo.acc=0;const k=dayKey(today());st.log[k]=(st.log[k]||0)+1;save()}
@@ -770,7 +836,7 @@ drawPomo();
 const LIBKEY="temario-libreta";
 const loadLib=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(LIBKEY)||"null")}catch(e){}if(!o||!Array.isArray(o.pages)||!o.pages.length)o={pages:[{id:uid(),title:"Mi libreta",body:"",tema:null,upd:Date.now()}]};if(!o.pages.find(p=>p.id===o.cur))o.cur=o.pages[0].id;return o};
 let lib=loadLib();
-const saveLib=()=>{try{localStorage.setItem(LIBKEY,JSON.stringify(lib))}catch(e){}};
+const saveLib=()=>{try{localStorage.setItem(LIBKEY,JSON.stringify(lib))}catch(e){}onLibSaved()};
 const libEl=document.getElementById("lib");
 const SOLO=location.hash==="#libreta-ventana";
 const curPage=()=>lib.pages.find(p=>p.id===lib.cur)||lib.pages[0];
@@ -834,12 +900,212 @@ async function importBackup(){
   ov.addEventListener("click",e=>{const b=e.target.closest("[data-u]");if(!b)return;if(b.dataset.u==="yes"){try{localStorage.setItem("temario-pres",JSON.stringify(o.datos));if(o.libreta)localStorage.setItem(LIBKEY,JSON.stringify(o.libreta))}catch(err){}location.reload()}closeOv()});
 }
 
+// ================= Parte de programa de escritorio =================
+const DESK=!!API;
+if(DESK)document.body.classList.add("desk");
+// ---------- Guardar en la carpeta de datos (Documentos\Temario Presidencia) ----------
+let dirtyD=false,dirtyL=false,tD=null,tL=null,dataDir="";
+function onSaved(){if(!DESK)return;dirtyD=true;clearTimeout(tD);tD=setTimeout(flushD,600);pushStatus()}
+function onLibSaved(){if(!DESK)return;dirtyL=true;clearTimeout(tL);tL=setTimeout(flushL,600)}
+function flushD(){if(!dirtyD)return;dirtyD=false;API.dataSave(JSON.stringify(st)).catch(()=>{dirtyD=true})}
+function flushL(){if(!dirtyL)return;dirtyL=false;API.libSave(JSON.stringify(lib)).catch(()=>{dirtyL=true})}
+function flushSync(){try{if(dirtyD&&!SOLO){dirtyD=false;API.dataSaveSync(JSON.stringify(st))}if(dirtyL){dirtyL=false;API.libSaveSync(JSON.stringify(lib))}}catch(e){}}
+if(DESK){API.onFlush(flushSync);window.addEventListener("beforeunload",flushSync)}
+async function loadFromFolder(){
+  if(!DESK)return;
+  try{
+    const r=await API.dataLoad();dataDir=r.dir;
+    if(r.datos&&typeof r.datos==="object"&&!SOLO){for(const k of Object.keys(st))delete st[k];Object.assign(st,r.datos);applyDefaults();try{localStorage.setItem("temario-pres",JSON.stringify(st))}catch(e){}}
+    else if(!SOLO){dirtyD=true;flushD()}
+    if(r.libreta&&Array.isArray(r.libreta.pages)&&r.libreta.pages.length){try{localStorage.setItem(LIBKEY,JSON.stringify(r.libreta))}catch(e){}lib=loadLib()}
+    else{dirtyL=true;flushL()}
+  }catch(e){}
+}
+function applyDefaults(){
+  st.s=st.s||{};st.c=st.c||{};st.n=st.n||{};st.bm=st.bm||[];st.cards=st.cards||{};st.rev=st.rev||{};st.log=st.log||{};st.fey=st.fey||{};
+  st.cfg=Object.assign({autoUpdate:true,libMode:"overlay",libTop:true,work:25,brk:5,remind:true,remindAt:"19:00",theme:"system"},st.cfg);
+  if(!Array.isArray(st.tabs)||!st.tabs.length){st.tabs=[{id:uid(),h:"inicio",y:0}];st.tab=st.tabs[0].id}
+  if(!st.tabs.find(t=>t.id===st.tab))st.tab=st.tabs[0].id;
+}
+applyDefaults();
+
+// ---------- Tema claro u oscuro ----------
+function applyTheme(t){const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else delete r.dataset.theme}
+applyTheme(st.cfg.theme);
+async function setTheme(t){st.cfg.theme=t;save();applyTheme(t);if(DESK)try{await API.sysSet({theme:t})}catch(e){}}
+
+// ---------- Pestañas ----------
+const tabsEl=document.getElementById("tabs");
+const curTab=()=>st.tabs.find(t=>t.id===st.tab)||st.tabs[0];
+function drawTabs(){
+  if(!tabsEl)return;
+  tabsEl.innerHTML=st.tabs.map(t=>{const ti=pageTitle(t.h),m=/^tema-(\d+)$/.exec(t.h),c=m&&byN(+m[1])?byN(+m[1]).b.c:"var(--crim)";return `<div class="tab${t.id===st.tab?" on":""}" data-tab="${t.id}" title="${esc(ti)}" role="tab" aria-selected="${t.id===st.tab}"><i style="background:${c}"></i><span>${esc(ti)}</span>${st.tabs.length>1?`<button type="button" class="tx" data-tabx="${t.id}" aria-label="Cerrar pestaña">×</button>`:""}</div>`}).join("")+`<button type="button" class="tnew" data-tabnew="1" title="Nueva pestaña (Ctrl+T)" aria-label="Nueva pestaña">+</button>`;
+  const on=tabsEl.querySelector(".tab.on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function switchTab(id){
+  const t=st.tabs.find(x=>x.id===id);if(!t)return;
+  const c=curTab();if(c)c.y=Math.round(mainEl.scrollTop);
+  st.tab=id;save();
+  if(location.hash.slice(1)===t.h){route();mainEl.scrollTop=t.y||0}else{pendingY=t.y||0;location.hash=t.h}
+}
+function newTab(h){const c=curTab();if(c)c.y=Math.round(mainEl.scrollTop);const t={id:uid(),h:h||"inicio",y:0};const i=st.tabs.indexOf(c);st.tabs.splice(i+1,0,t);switchTab(t.id)}
+function closeTab(id){
+  const i=st.tabs.findIndex(t=>t.id===id);if(i<0)return;
+  if(st.tabs.length===1){st.tabs[0].h="inicio";st.tabs[0].y=0;switchTab(st.tabs[0].id);return}
+  st.tabs.splice(i,1);
+  if(st.tab===id)switchTab(st.tabs[Math.max(0,i-1)].id);else{save();drawTabs()}
+}
+if(tabsEl){
+  tabsEl.addEventListener("click",e=>{
+    const x=e.target.closest("[data-tabx]");if(x){e.stopPropagation();closeTab(x.dataset.tabx);return}
+    if(e.target.closest("[data-tabnew]")){newTab();return}
+    const t=e.target.closest("[data-tab]");if(t&&t.dataset.tab!==st.tab)switchTab(t.dataset.tab);
+  });
+  tabsEl.addEventListener("auxclick",e=>{const t=e.target.closest("[data-tab]");if(t&&e.button===1){e.preventDefault();closeTab(t.dataset.tab)}});
+  tabsEl.addEventListener("wheel",e=>{if(e.deltaY){tabsEl.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+}
+// Ctrl+clic o clic central en un enlace del temario: se abre en pestaña nueva
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&(e.ctrlKey||e.metaKey)&&!SOLO){e.preventDefault();newTab(a.getAttribute("href").slice(1))}},true);
+document.addEventListener("auxclick",e=>{const a=e.target.closest('a[href^="#"]');if(a&&e.button===1&&!SOLO){e.preventDefault();newTab(a.getAttribute("href").slice(1))}});
+
+// ---------- Buscador de comandos (Ctrl+K) ----------
+const ACTIONS=[
+  ["Ir a Inicio",()=>location.hash="inicio"],["Ir al Plan 0",()=>location.hash="plan-0"],["Ir al índice del temario",()=>location.hash="indice"],
+  ["Empezar el repaso de hoy",()=>location.hash="repaso"],["Ver mi estudio",()=>location.hash="estudio"],["Ver marcadores",()=>location.hash="marcadores"],["Ajustes y novedades",()=>location.hash="ajustes"],
+  ["Guardar marcador aquí",()=>addBookmark()],["Abrir la libreta",()=>openLib()],["Nueva página en la libreta",()=>{openLib();setTimeout(()=>libEl.querySelector("[data-lib=new]")?.click(),150)}],
+  ["Empezar o pausar el temporizador",()=>pomoBtn.click()],["Exportar apuntes y tarjetas",()=>exportDialog()],["Imprimir apuntes",()=>exportDialog("print")],
+  ["Nueva pestaña",()=>newTab()],["Tema claro",()=>setTheme("light")],["Tema oscuro",()=>setTheme("dark")],["Tema como Windows",()=>setTheme("system")],
+  ["Buscar actualizaciones",()=>checkUpd(true)]
+];
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function palette(q){
+  if(document.getElementById("ov"))closeOv();
+  const o=overlay(`<input class="f pin" id="pq" placeholder="Busca un tema, una sección o una acción…" autocomplete="off" aria-label="Buscar"><div class="plist" id="pl" role="listbox"></div><p class="ts">↑ ↓ para moverte · Intro para abrir · Ctrl+Intro en pestaña nueva · Esc para cerrar</p>`);
+  o.classList.add("ovtop");
+  const inp=o.querySelector("#pq"),pl=o.querySelector("#pl");let sel=0,res=[];
+  const draw=()=>{
+    const v=norm(inp.value.trim()),words=v.split(/\s+/).filter(Boolean);
+    const match=t=>words.every(w=>t.includes(w));
+    const temas=T.filter(x=>!v||match(norm(x.n+" "+x.t+" "+x.d+" "+x.b.name))).slice(0,v?30:8).map(x=>({k:"tema",l:`${lbl(x.n)}. ${x.t}`,s:x.b.id==="0"?"Vida adulta":x.b.k+" · "+x.b.name,c:x.b.c,h:"tema-"+x.n}));
+    const acts=ACTIONS.filter(a=>!v||match(norm(a[0]))).slice(0,v?10:6).map(a=>({k:"act",l:a[0],s:"Acción",f:a[1]}));
+    const pages=v?lib.pages.filter(p=>match(norm(p.title+" "+p.body))).slice(0,5).map(p=>({k:"lib",l:p.title||"Sin título",s:"Página de la libreta",id:p.id})):[];
+    res=v?[...temas,...pages,...acts]:[...acts,...temas];if(sel>=res.length)sel=0;
+    pl.innerHTML=res.length?res.map((r,i)=>`<div class="pit${i===sel?" on":""}" data-i="${i}" role="option" aria-selected="${i===sel}"><i style="background:${r.c||"var(--line)"}"></i><span>${esc(r.l)}</span><small>${esc(r.s)}</small></div>`).join(""):`<p class="ts" style="padding:12px">Nada coincide con «${esc(inp.value)}».</p>`;
+    const on=pl.querySelector(".on");if(on)on.scrollIntoView({block:"nearest"});
+  };
+  const run=(i,tab)=>{const r=res[i];if(!r)return;closeOv();if(r.k==="tema"){tab?newTab(r.h):location.hash=r.h}else if(r.k==="lib"){lib.cur=r.id;saveLib();openLib()}else r.f()};
+  inp.addEventListener("input",()=>{sel=0;draw()});
+  inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();sel=Math.min(res.length-1,sel+1);draw()}else if(e.key==="ArrowUp"){e.preventDefault();sel=Math.max(0,sel-1);draw()}else if(e.key==="Enter"){e.preventDefault();run(sel,e.ctrlKey)}});
+  pl.addEventListener("click",e=>{const it=e.target.closest("[data-i]");if(it)run(+it.dataset.i,e.ctrlKey)});
+  o.addEventListener("mousedown",e=>{if(e.target===o)closeOv()});
+  if(q)inp.value=q;draw();inp.focus();inp.select();
+}
+
+// ---------- Exportar, imprimir y CSV ----------
+function buildDoc(w){
+  const sec=[],fecha=new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+  if(w.lib)sec.push({h:"Libreta",items:[...lib.pages].sort((a,b)=>(a.tema??999)-(b.tema??999)).map(p=>({h:(p.title||"Sin título")+(p.tema!=null?` (${lbl(p.tema)})`:""),p:[p.body||"(vacía)"]}))});
+  if(w.notes){const its=[];for(const x of T){const n=st.n[x.n],f=st.fey[x.n];if(n||f)its.push({h:`${lbl(x.n)}. ${x.t}`,p:[...(n?["Notas:\n"+n]:[]),...(f?["Explicado sin mirar:\n"+f]:[])]})}sec.push({h:"Notas de los temas",items:its.length?its:[{p:["Todavía no has escrito notas en los temas."]}]})}
+  if(w.cards){const its=[];for(const x of T){const cs=st.cards[x.n];if(cs&&cs.length)its.push({h:`${lbl(x.n)}. ${x.t}`,p:cs.map(c=>"P: "+c.q+"\nR: "+(c.a||"—"))})}sec.push({h:"Tarjetas de memoria",items:its.length?its:[{p:["Todavía no tienes tarjetas."]}]})}
+  if(w.prog){sec.push({h:"Progreso del temario",items:B.map(b=>({h:(b.id==="0"?"":b.k+". ")+b.name,p:[b.t.map(x=>`${x[0]}. ${x[1]}: ${SN[sOf(x[0])]}`).join("\n")]}))})}
+  return {title:"Temario Presidencia",sub:"Apuntes exportados el "+fecha,file:"Apuntes Temario Presidencia "+new Date().toISOString().slice(0,10),sections:sec};
+}
+const csvCell=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
+function cardsCsv(){const rows=[["Pregunta","Respuesta","Tema"]];for(const x of T)for(const c of st.cards[x.n]||[])rows.push([c.q,c.a,`${lbl(x.n)}. ${x.t}`]);return rows.map(r=>r.map(csvCell).join(";")).join("\r\n")}
+function exportDialog(fmt){
+  if(!DESK){toast("Exportar a PDF o Word solo está en la app de escritorio.");return}
+  const nc=allCards().length;
+  const o=overlay(`<span class="k">Exportar</span><h2>${fmt==="print"?"Imprimir tus apuntes":"Exportar tus apuntes"}</h2><p class="ts">Elige qué quieres incluir.</p>
+  <label class="it"><input type="checkbox" id="xl" checked><span>Libreta (${lib.pages.length} página${lib.pages.length>1?"s":""})</span></label>
+  <label class="it"><input type="checkbox" id="xn" checked><span>Notas y «Explícalo sin mirar» de cada tema</span></label>
+  <label class="it"><input type="checkbox" id="xc" ${nc?"checked":""}><span>Tarjetas de memoria (${nc})</span></label>
+  <label class="it"><input type="checkbox" id="xp"><span>Progreso del temario (estado de cada tema)</span></label>
+  <div class="row">${fmt==="print"?`<button type="button" class="b2" data-x="no">Cancelar</button><button type="button" class="b1" data-x="print">Imprimir</button>`:`<button type="button" class="b3" data-x="csv" ${nc?"":"disabled"}>Tarjetas en CSV (Anki, Excel)</button><button type="button" class="b2" data-x="print">Imprimir</button><button type="button" class="b2" data-x="docx">Word</button><button type="button" class="b1" data-x="pdf">PDF</button>`}</div>`);
+  o.addEventListener("click",async e=>{
+    const b=e.target.closest("[data-x]");if(!b)return;const f=b.dataset.x;if(f==="no"){closeOv();return}
+    const w={lib:o.querySelector("#xl").checked,notes:o.querySelector("#xn").checked,cards:o.querySelector("#xc").checked,prog:o.querySelector("#xp").checked};
+    if(f!=="csv"&&!w.lib&&!w.notes&&!w.cards&&!w.prog){toast("Elige al menos una cosa.");return}
+    o.querySelectorAll("button").forEach(x=>x.disabled=true);
+    try{
+      const doc=buildDoc(w);if(f==="csv"){doc.csv=cardsCsv();doc.file="Tarjetas Temario Presidencia"}
+      const r=await API.exportDoc(f,doc);closeOv();
+      if(r&&typeof r==="string"){const v=overlay(`<span class="k">Hecho</span><h2>Archivo guardado</h2><p style="word-break:break-all">${esc(r)}</p><div class="row"><button type="button" class="b2" data-u="no">Cerrar</button><button type="button" class="b1" data-u="show">Mostrar en la carpeta</button></div>`);v.addEventListener("click",ev=>{const u=ev.target.closest("[data-u]");if(!u)return;if(u.dataset.u==="show")API.showFile(r);closeOv()})}
+    }catch(err){o.querySelectorAll("button").forEach(x=>x.disabled=false);toast("No se pudo exportar: "+err.message)}
+  });
+}
+
+// ---------- Avisos de repaso y bandeja ----------
+const dueTotal=()=>dueCards().length+dueRevs().length;
+let lastDue=-1;
+function pushStatus(){if(!DESK||SOLO)return;const d=dueTotal();if(d!==lastDue){lastDue=d;API.status({due:d}).catch(()=>{})}}
+function checkReminder(){
+  if(!DESK||SOLO||!st.cfg.remind)return;
+  const now=new Date(),[hh,mm]=String(st.cfg.remindAt||"19:00").split(":").map(Number),k=dayKey(today());
+  if(st.cfg.lastRemind===k||now.getHours()*60+now.getMinutes()<hh*60+(mm||0))return;
+  const c=dueCards().length,r=dueRevs().length;if(!c&&!r)return;
+  st.cfg.lastRemind=k;save();
+  API.notify({title:"Hora de repasar",body:`Tienes ${c} tarjeta${c===1?"":"s"} y ${r} tema${r===1?"":"s"} para repasar hoy. Te llevará unos minutos.`,hash:"repaso"}).catch(()=>{});
+}
+
+// ---------- Ajustes del sistema ----------
+let sys={};
+async function loadSys(){if(!DESK)return;try{sys=await API.sysGet();dataDir=sys.dataDir||dataDir}catch(e){}}
+function vSistema(){
+  const th=st.cfg.theme||"system";
+  return `<section><h2>Apariencia</h2><div class="seg" role="radiogroup" aria-label="Tema">${[["light","Claro"],["dark","Oscuro"],["system","Como Windows"]].map(([v,l])=>`<button type="button" role="radio" aria-checked="${th===v}" class="${th===v?"on":""}" data-theme-set="${v}">${l}</button>`).join("")}</div></section>
+  ${DESK?`<section><h2>Programa</h2>
+  <label class="sw"><input type="checkbox" data-sys="closeToTray" ${sys.closeToTray?"checked":""}><span><strong>Al cerrar la ventana, seguir en la bandeja</strong><br><span class="ts">El icono queda junto al reloj para que lleguen los avisos. Para cerrar del todo: menú › Salir.</span></span></label>
+  ${sys.platform==="win32"?`<label class="sw"><input type="checkbox" data-sys="openAtLogin" ${sys.openAtLogin?"checked":""}><span><strong>Abrir al encender el ordenador</strong><br><span class="ts">Arranca escondida en la bandeja, sin ventana.</span></span></label>`:""}
+  <label class="sw"><input type="checkbox" data-sys="globalKeys" ${sys.globalKeys?"checked":""}><span><strong>Atajos desde cualquier programa</strong><br><span class="ts"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> muestra u oculta la app · <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>L</kbd> abre la libreta</span></span></label>
+  <label class="sw"><input type="checkbox" id="remind" ${st.cfg.remind?"checked":""}><span><strong>Avisarme para repasar</strong><br><span class="ts">Una notificación de Windows al día si tienes tarjetas o temas pendientes.</span></span></label>
+  <div class="row" style="justify-content:flex-start;align-items:center"><label class="ts" for="remindAt">Hora del aviso</label><input class="f" type="time" id="remindAt" value="${esc(st.cfg.remindAt||"19:00")}" style="width:9em"></div></section>
+  <section><h2>Carpeta de datos</h2><p>Tus datos se guardan como archivos en esta carpeta, con una copia automática cada día (se guardan las 14 últimas) y cada página de la libreta como archivo .md.</p><p class="note" style="word-break:break-all">${esc(dataDir||"Documentos\\Temario Presidencia")}</p><div class="row" style="justify-content:flex-start"><button type="button" class="b2" data-act="reveal">Abrir la carpeta</button><button type="button" class="b2" data-act="choose">Cambiar de carpeta…</button><button type="button" class="b1" data-act="exportdoc">Exportar a PDF o Word…</button></div></section>`:""}`;
+}
+async function sysSet(o){if(!DESK)return;try{await API.sysSet(o);Object.assign(sys,o)}catch(e){toast("No se pudo cambiar: "+e.message)}}
+function about(){overlay(`<div style="display:flex;gap:16px;align-items:center"><img src="icon.png" alt="" width="64" height="64"><div><h2>Temario Presidencia</h2><p class="ts" style="margin:4px 0 0">Versión ${esc(VERSION)}</p></div></div><p>Tu temario y plan de formación para entender cómo se gobierna España, con repaso espaciado, libreta y marcadores.</p><p class="ts">Fuentes: Sora e Inter (licencia OFL). Se actualiza sola desde GitHub.</p><div class="row"><button type="button" class="b2" data-act="page">Ver en GitHub</button><button type="button" class="b1" data-u="ok">Cerrar</button></div>`).addEventListener("click",e=>{if(e.target.closest("[data-u]"))closeOv();if(e.target.closest("[data-act=page]")&&DESK)API.updatePage()})}
+
+// ---------- Órdenes que llegan del programa (menús, bandeja, clic derecho) ----------
+if(DESK){
+  API.onNav(h=>{if(!SOLO)location.hash=h});
+  API.onLibOpen(()=>{if(!SOLO)openLib()});
+  API.onMenu(id=>{
+    if(SOLO)return;
+    ({newtab:()=>newTab(),palette:()=>palette(),export:()=>exportDialog(),print:()=>exportDialog("print"),backup:()=>exportBackup(),update:()=>checkUpd(true),settings:()=>location.hash="ajustes",about,pomo:()=>{if(!pomo.on)pomoBtn.click()},
+      theme:async()=>{await loadSys();st.cfg.theme=sys.theme;save();applyTheme(sys.theme);if(cur.v==="ajustes")rerender()}}[id]||(()=>{}))();
+  });
+  API.onCtx(d=>{
+    if(!d||SOLO)return;
+    if(d.act==="newtab"&&d.hash)newTab(d.hash);
+    if(d.act==="bookmark")addBookmark();
+    if(d.act==="lib")openLib();
+    if(d.act==="palette")palette();
+    if(d.act==="search")palette(d.text);
+    if(d.act==="tolib"){openLib();const p=curPage(),tn=/^tema-(\d+)$/.exec(cur.v||"");p.body=(p.body?p.body.replace(/\s*$/,"")+"\n\n":"")+"«"+d.text+"»"+(tn?` (${lbl(+tn[1])})`:"")+"\n";p.upd=Date.now();saveLib();renderLib();const ta=document.getElementById("libbody");if(ta){ta.focus();ta.selectionStart=ta.selectionEnd=ta.value.length;ta.scrollTop=ta.scrollHeight}toast("Añadido a la libreta.")}
+  });
+}
+document.getElementById("appmenu")?.addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect();if(DESK)API.appMenu(r.left,r.bottom+4)});
+document.getElementById("tbsearch")?.addEventListener("click",()=>palette());
+document.getElementById("navback")?.addEventListener("click",()=>history.back());
+document.getElementById("navfwd")?.addEventListener("click",()=>history.forward());
+
+let zoomF=st.cfg.zoom||1;if(DESK&&zoomF!==1)API.zoom(zoomF);
 // Atajos de teclado
 document.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(mod&&k==="l"){e.preventDefault();if(SOLO)return;libOpen()?closeLib():openLib()}
   else if(mod&&k==="d"&&!SOLO){e.preventDefault();addBookmark()}
-  else if(mod&&k==="k"&&!SOLO){e.preventDefault();side.classList.add("open");const q=document.getElementById("q");q.focus();q.select()}
+  else if(mod&&k==="k"&&!SOLO){e.preventDefault();palette()}
+  else if(mod&&k==="t"&&!SOLO){e.preventDefault();newTab()}
+  else if(mod&&k==="w"&&!SOLO){e.preventDefault();closeTab(st.tab)}
+  else if(mod&&e.key==="Tab"&&!SOLO){e.preventDefault();const i=st.tabs.findIndex(t=>t.id===st.tab),n=st.tabs.length;switchTab(st.tabs[(i+(e.shiftKey?n-1:1))%n].id)}
+  else if(mod&&/^[1-9]$/.test(e.key)&&!SOLO){const t=st.tabs[Math.min(st.tabs.length,+e.key)-1];if(t){e.preventDefault();switchTab(t.id)}}
+  else if(mod&&k==="e"&&!SOLO){e.preventDefault();exportDialog()}
+  else if(mod&&k==="p"&&!SOLO){e.preventDefault();exportDialog("print")}
+  else if(mod&&k==="q"&&DESK){e.preventDefault();flushSync();API.quit()}
+  else if(mod&&(e.key==="+"||e.key==="="||e.key==="-"||e.key==="0")&&DESK){e.preventDefault();zoomF=e.key==="0"?1:Math.round(Math.min(1.6,Math.max(.7,zoomF+(e.key==="-"?-.1:.1)))*10)/10;API.zoom(zoomF);st.cfg.zoom=zoomF;save()}
+  else if(e.key==="F11"&&DESK){e.preventDefault();API.fullscreen()}
+  else if(e.altKey&&e.key==="ArrowLeft"&&!SOLO){e.preventDefault();history.back()}
+  else if(e.altKey&&e.key==="ArrowRight"&&!SOLO){e.preventDefault();history.forward()}
   else if(e.key==="Escape"&&libOpen()&&!document.getElementById("ov")&&!SOLO)closeLib();
   else if(cur.v==="repaso"&&sess&&!e.target.closest("textarea,input")){
     if(e.key===" "&&!sess.shown){e.preventDefault();view.querySelector("[data-sess=show]")?.click()}
@@ -857,11 +1123,13 @@ function route(){
   const m=/^tema-(\d+)$/.exec(h);
   cur={v:h,b:m&&byN(+m[1])?byN(+m[1]).b.id:null};
   if(h!=="repaso"){sess=null}
+  {const t=curTab();if(t)t.h=m||VIEWS[h]?h:"inicio";}
   view.innerHTML=m?vTema(+m[1]):VIEWS[h]?VIEWS[h]():(cur.v="inicio",vHome());
   drawNav();drawTree();side.classList.remove("open");
   mainEl.scrollTop=pendingY!=null?pendingY:0;pendingY=null;
   if(cur.v==="inicio")drawHemi();else if(ro){ro.disconnect();ro=null}
   if(libOpen())renderLib();
+  drawTabs();view.classList.remove("enter");void view.offsetWidth;view.classList.add("enter");
   trackLast();
 }
 function rerender(){const y=mainEl.scrollTop;const m=/^tema-(\d+)$/.exec(cur.v);view.innerHTML=m?vTema(+m[1]):VIEWS[cur.v]?VIEWS[cur.v]():vHome();mainEl.scrollTop=y;drawTree();drawNav()}
@@ -901,8 +1169,13 @@ view.addEventListener("input",e=>{
   const t=e.target.closest("[data-note]");if(t){st.n[t.dataset.note]=t.value;save();return}
   const f=e.target.closest("[data-fey]");if(f){st.fey[f.dataset.fey]=f.value;save()}
 });
-if(SOLO){document.body.classList.add("solo");document.title="Libreta · Temario Presidencia";libEl.classList.add("open");renderLib()}
-else{route();initUpd()}
+(async()=>{
+  await loadFromFolder();await loadSys();
+  if(SOLO){document.body.classList.add("solo");document.title="Libreta · Temario Presidencia";libEl.classList.add("open");renderLib();return}
+  const t=curTab();if(t&&!location.hash){pendingY=t.y||0;history.replaceState(null,"","#"+t.h)}
+  route();initUpd();pushStatus();checkReminder();setInterval(()=>{pushStatus();checkReminder()},60000);
+  document.body.classList.add("ready");
+})();
 
 }
 </script>

@@ -1,16 +1,54 @@
 {
   "name": "temario-presidencia",
   "productName": "Temario Presidencia",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Temario y plan de formación para entender cómo gobernar España",
   "main": "main.js",
-  "author": "alegon-cpu",
+  "author": {
+    "name": "alegon-cpu",
+    "email": "alegon-cpu@users.noreply.github.com"
+  },
   "license": "MIT",
   "dependencies": {
-    "adm-zip": "0.5.16"
+    "adm-zip": "0.5.16",
+    "docx": "9.15.4"
   },
   "devDependencies": {
     "@electron/packager": "20.3.0",
-    "electron": "44.11.3"
+    "electron": "44.11.3",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "io.github.alegon-cpu.temario-presidencia",
+    "productName": "Temario Presidencia",
+    "copyright": "Temario Presidencia",
+    "directories": {
+      "output": "instalador"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Temario Presidencia",
+      "menuCategory": false,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "uninstallDisplayName": "Temario Presidencia",
+      "artifactName": "Temario-Presidencia-${version}-Instalador.${ext}"
+    }
   }
 }

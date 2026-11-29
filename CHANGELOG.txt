@@ -1,6 +1,15 @@
 Temario Presidencia: novedades de cada versión
 (la más nueva arriba)
 
+v2.0.0
+- Instalador para Windows con accesos directos en el escritorio y en el menú Inicio.
+- Barra de título propia con pestañas (Ctrl+T, Ctrl+W, Ctrl+clic) y botones de atrás y adelante.
+- Buscador de temas y acciones (Ctrl+K), menú principal y clic derecho con «Llevar a la libreta».
+- Tema claro u oscuro, pantalla de bienvenida y animaciones.
+- Icono en la bandeja, avisos de Windows para repasar, abrir al encender el PC y atajos globales (Ctrl+Alt+T, Ctrl+Alt+L).
+- Tus datos en Documentos\Temario Presidencia, con copia diaria y la libreta en archivos .md.
+- Exportar apuntes y tarjetas a PDF, Word o CSV, e imprimir.
+
 v1.1.0
 - Marcadores: guarda el punto exacto por donde vas (Ctrl+D) y «Continuar donde lo dejaste».
 - Libreta con páginas, como panel superpuesto o en ventana aparte (Ctrl+L), vinculable a cada tema.
