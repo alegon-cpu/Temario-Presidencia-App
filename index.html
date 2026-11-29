@@ -612,37 +612,17 @@ function hemiLayout(N){
   let left=N-ks.reduce((a,b)=>a+b,0);
   ideal.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([_,i])=>{if(left>0){ks[i]++;left--}});
   const pts=[];
-  radii.forEach((r,i)=>{const k=ks.at(i);for(let j=0;j<k;j++){const a=k>1?Math.PI-j*Math.PI/(k-1):Math.PI/2;pts.push({a,r,x:r*Math.cos(a),y:r*Math.sin(a)})}});
+  radii.forEach((r,i)=>{const k=ks.at(i);for(let j=0;j<k;j++){const a=+(k>1?Math.PI*(1-j/(k-1)):Math.PI/2).toFixed(9);pts.push({a,r,x:r*Math.cos(a),y:r*Math.sin(a)})}});
   // de izquierda a derecha por ángulo: así cada bloque forma una cuña (su bancada), como en el Congreso
   pts.sort((p,q)=>q.a-p.a||p.r-q.r);
   return {pts,seat:s*.42,ri};
 }
-// Reparte los escaños entre bloques como en los gráficos de parlamentos: en cada fila, cada bloque recibe su parte
-// proporcional y las fronteras quedan a la misma altura en todas las filas (bancadas en cuña). Cada bloque acaba con
-// exactamente tantos escaños como temas tiene.
+// Reparte los escaños entre bloques como en los diagramas de parlamentos: todos los escaños ordenados por ángulo,
+// de izquierda a derecha, y se asignan en orden. Así cada bloque ocupa una cuña continua en todas las filas
+// (su bancada) y tiene exactamente tantos escaños como temas.
 function hemiSeats(){
-  const N=T.length,L=hemiLayout(N),byR=new Map();
-  for(const p of L.pts){const k=p.r.toFixed(6);if(!byR.has(k))byR.set(k,[]);byR.get(k).push(p)}
-  const R=[...byR.values()].map(row=>row.sort((a,b)=>b.a-a.a));
-  const sizes=B.map(b=>b.t.length),G=sizes.length,cum=[];let c=0;for(const z of sizes){c+=z;cum.push(c)}
-  const A=R.map(row=>{const k=row.length;let prev=0;return cum.map(cg=>{const e=Math.round(k*cg/N),v=e-prev;prev=e;return v})});
-  for(let g=0;g<G-1;g++){
-    let diff=sizes.at(g)-A.reduce((t,row)=>t+row.at(g),0);
-    const order=R.map((row,i)=>{const f=row.length*cum.at(g)/N;return [f-Math.floor(f),i]}).sort((x,y)=>diff>0?y[0]-x[0]:x[0]-y[0]);
-    for(let guard=0;diff!==0&&guard<2000;guard++){
-      for(const [,i] of order){
-        if(diff===0)break;
-        const row=A.at(i);
-        if(diff>0){let h=g+1;while(h<G&&row[h]===0)h++;if(h<G){row[g]++;row[h]--;diff--}}
-        else if(diff<0&&row[g]>0){row[g]--;row[g+1]++;diff++}
-      }
-    }
-  }
-  const byG=Array.from({length:G},()=>[]);
-  R.forEach((row,i)=>{let j=0;A.at(i).forEach((n,g)=>{for(let t=0;t<n;t++)byG.at(g).push(row[j++])})});
-  const out=[];
-  byG.forEach((ps,g)=>{ps.sort((p,q)=>q.a-p.a||p.r-q.r);const b=B.at(g);ps.forEach((p,t)=>{const x=byN(b.t.at(t)[0]);out.push({p,x})})});
-  return {seats:out,seat:L.seat,ri:L.ri};
+  const L=hemiLayout(T.length);
+  return {seats:L.pts.map((p,i)=>({p,x:T[i]})),seat:L.seat,ri:L.ri};
 }
 function drawHemi(){
   const s=document.getElementById("hemi");if(!s)return;
@@ -767,6 +747,7 @@ function vTema(n){
 
 // ---------- Novedades (cambiar en cada versión, junto con package.json y CHANGELOG.txt) ----------
 const NOVEDADES=[
+["2.3.1","Bancadas sin mezclas",["Cada bloque ocupa ahora una cuña continua del hemiciclo en todas las filas: ya no se cuela ningún escaño de un bloque vecino"]],
 ["2.3.0","Nuevo diseño",["El hemiciclo es ahora como el de un parlamento de verdad: filas alineadas con la misma separación entre escaños, un escaño por tema (se ajusta solo si cambia el número de temas) y cada bloque en su bancada","Al pasar por un escaño ves su tema, su bloque y su estado","Bloques presentados como grupos parlamentarios, con sus escaños y su progreso","Nuevo diseño: tapicería granate y detalles en latón, menú lateral más limpio con el progreso de cada bloque","Los temas se leen en Literata, una letra pensada para textos largos"]],
 ["2.2.0","Tema 0 desarrollado a fondo",["Los 36 apartados del Tema 0 ahora están explicados a fondo: idea en una frase, explicación paso a paso, ejemplos con cuentas, cómo hacer cada trámite, errores típicos y preguntas para comprobar que lo entiendes","Más ejemplos resueltos: nómina línea a línea, baja médica, indemnizaciones, paro, factura de autónomo, préstamo, tarjeta revolving, hipoteca y presupuesto"]],
 ["2.1.0","El Tema 0, completo",["El Tema 0 «La vida adulta desde cero» ya tiene todo su contenido: 36 apartados con datos de noviembre de 2026","Nóminas calculadas paso a paso, tablas de IVA, IRPF, cotizaciones, despidos y alquiler","Autoevaluación de 25 preguntas, glosario y caso práctico «Si fueras presidente»","30 tarjetas listas para añadir a tu repaso con un clic","El buscador (Ctrl+K) encuentra también dentro de los apartados: prueba «TAE» o «finiquito»"]],

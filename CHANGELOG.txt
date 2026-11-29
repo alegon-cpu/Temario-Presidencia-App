@@ -1,6 +1,9 @@
 Temario Presidencia: novedades de cada versión
 (la más nueva arriba)
 
+v2.3.1
+- Cada bloque ocupa ahora una cuña continua del hemiciclo en todas las filas: ya no se cuela ningún escaño de un bloque vecino.
+
 v2.3.0
 - El hemiciclo es ahora como el de un parlamento de verdad: filas alineadas con la misma separación entre escaños, un escaño por tema (se ajusta solo si cambia el número de temas) y cada bloque en su bancada.
 - Al pasar por un escaño ves su tema, su bloque y su estado.
