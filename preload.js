@@ -34,8 +34,10 @@ contextBridge.exposeInMainWorld('api', {
   dataChoose: () => call('data:choose'),
   // Archivos
   exportDoc: (fmt, doc) => call('export:doc', fmt, doc),
+  exportHtml: o => call('export:html', o),
   showFile: f => call('file:show', f),
   backupSave: json => call('backup:save', json),
   backupOpen: () => call('backup:open'),
-  testExport: (fmt, doc) => call('test:export', fmt, doc)
+  testExport: (fmt, doc) => call('test:export', fmt, doc),
+  testExportHtml: o => call('test:exportHtml', o)
 });

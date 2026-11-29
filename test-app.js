@@ -66,6 +66,16 @@ assert.deepStrictEqual(uniq, Array.from({ length: 115 }, (_, i) => i));
   assert.strictEqual(C.resumen.length, 5);
   for (const [q, a] of [...C.preguntas, ...C.tarjetas]) assert.ok(q && a, 'pregunta o tarjeta vacía');
   assert.ok(!/`/.test(Object.values(C.ap).join('')), 'comilla invertida en el contenido');
+  // Tests de bloque: uno por bloque del índice, 12 preguntas con 4 opciones, respuesta válida y explicación
+  const groups = [...html.matchAll(/^\["([^"]+)",\[\["0\.\d+"/gm)].map(m => m[1]);
+  assert.strictEqual(C.tests.length, groups.length, 'un test por bloque');
+  C.tests.forEach(([name, qs], i) => {
+    assert.strictEqual(name, groups[i], 'nombre del test ' + i);
+    assert.strictEqual(qs.length, 12, 'preguntas en ' + name);
+    for (const q of qs) { assert.ok(q.q && q.e && q.o.length === 4 && q.o.every(Boolean), 'pregunta incompleta: ' + q.q); assert.ok(q.c >= 0 && q.c < 4); assert.strictEqual(new Set(q.o).size, 4, 'opciones repetidas: ' + q.q); }
+  });
+  assert.ok(C.terminos.length >= 40, 'glosario emergente corto');
+  for (const [t, d] of C.terminos) assert.ok(t && d && !t.includes('/'), 'término mal: ' + t);
 }
 
 console.log('Pruebas OK (versión ' + pkg.version + ')');

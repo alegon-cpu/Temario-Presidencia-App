@@ -389,9 +389,42 @@ async function exportDoc(fmt, doc, e, target) {
   throw new Error('Formato desconocido.');
 }
 h('export:doc', (fmt, doc, e) => exportDoc(fmt, doc, e));
+// Exportar un tema como libro: la página manda el contenido ya preparado y aquí se le da forma de libro y se pasa a PDF
+const BOOK_CSS = `@page{size:A4;margin:22mm 20mm 20mm}body{font:11pt/1.62 Georgia,'Times New Roman',serif;color:#1c1416;margin:0}
+h1,h2,h3,h4,.ck,.pk,.mk,.ti,.tp,table{font-family:'Segoe UI',Calibri,Arial,sans-serif}
+.cover{height:240mm;display:flex;flex-direction:column;justify-content:center;border-left:10mm solid #7d1020;padding-left:14mm;page-break-after:always}
+.cover .ck{color:#a3172d;font-weight:600;letter-spacing:.02em;margin:0 0 10mm}.cover h1{font-size:34pt;line-height:1.08;margin:0;color:#1c1416}
+.cover .cs{font-size:14pt;color:#4a3f42;margin:8mm 0 0;max-width:120mm}.cover .cd{font-size:10pt;color:#6b5f63;margin-top:20mm}
+.toc{page-break-after:always}.toc h2{font-size:20pt;color:#7d1020}.toc .tp{font-weight:700;color:#7d1020;margin:10pt 0 3pt;font-size:11pt}.toc .ti{margin:0 0 2pt 4mm;font-size:10.5pt}
+.part{page-break-before:always}.part .pk{color:#a3172d;font-weight:600;font-size:10pt;margin:0}.part>h2{font-size:24pt;color:#7d1020;margin:2pt 0 10pt;border-bottom:2pt solid #a3172d;padding-bottom:4pt}
+.cap{margin-top:16pt}.cap h3{font-size:15pt;margin:14pt 0 4pt;page-break-after:avoid}.cap h3 span{color:#a3172d}
+h4{font-size:12pt;margin:12pt 0 4pt;page-break-after:avoid}p{margin:0 0 6pt}ul,ol{margin:0 0 8pt;padding-left:16pt}li{margin:2pt 0}
+table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:6pt 0 10pt;page-break-inside:avoid}th,td{border-bottom:.6pt solid #d8cfd1;padding:4pt 5pt;text-align:left;vertical-align:top}th{background:#f6f1f2}
+.mk{display:inline-block;font-size:8pt;font-weight:600;border:.6pt solid #a3172d;color:#a3172d;border-radius:8pt;padding:0 5pt;margin:0 3pt 0 0}.mks{margin:0 0 6pt}
+mark.hl{padding:0 1pt;border-radius:2pt;color:inherit}.hl-y{background:#fbe58a}.hl-g{background:#bfe8cf}.hl-b{background:#c8dafc}.hl-p{background:#f8c8df}
+.mnote{display:block;margin:2pt 0 8pt;padding:4pt 8pt;border-left:2.5pt solid #c49a4c;background:#faf6ee;font-style:italic;font-size:10pt}.mnote::before{content:"Nota: ";font-style:normal;font-weight:600}
+.chk{border:.6pt solid #d8cfd1;border-radius:6pt;padding:2pt 10pt 6pt;margin:10pt 0;page-break-inside:avoid}.chs{margin:3pt 0 0;color:#1f6b47;font-size:10pt}
+abbr{text-decoration:none}`;
+async function exportHtml(o, e, target) {
+  o = o || {};
+  const f = target || await saveDialog(e, 'Exportar libro en PDF', safeName(o.file || o.title || 'Libro'), 'pdf', 'PDF');
+  if (!f) return null;
+  const tmp = path.join(app.getPath('temp'), 'temario-presidencia-libro.html');
+  fs.writeFileSync(tmp, `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>${escH(o.title)}</title><style>${BOOK_CSS}</style></head><body>${String(o.html || '')}</body></html>`);
+  const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, javascript: false } });
+  try {
+    await w.loadFile(tmp);
+    const buf = await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true, headerTemplate: '<span></span>',
+      footerTemplate: `<div style="font-size:8pt;width:100%;padding:0 20mm;display:flex;justify-content:space-between;color:#888;font-family:Segoe UI,Arial"><span>${escH(o.title)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>` });
+    fs.writeFileSync(f, buf);
+  } finally { if (!w.isDestroyed()) w.close(); try { fs.unlinkSync(tmp); } catch (x) {} }
+  return f;
+}
+h('export:html', (o, e) => exportHtml(o, e));
 h('file:show', f => { f = String(f || ''); if (path.isAbsolute(f) && fs.existsSync(f)) shell.showItemInFolder(f); });
 // Solo para las pruebas automáticas: exporta sin preguntar dónde
 if (process.env.TP_TEST_EXPORT_DIR) h('test:export', (fmt, doc, e) => exportDoc(fmt, doc, e, path.join(process.env.TP_TEST_EXPORT_DIR, 'prueba.' + fmt)));
+if (process.env.TP_TEST_EXPORT_DIR) h('test:exportHtml', (o, e) => exportHtml(o, e, path.join(process.env.TP_TEST_EXPORT_DIR, 'libro.pdf')));
 
 // ---------- Libreta en ventana aparte ----------
 h('lib:open', top => {

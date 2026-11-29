@@ -1,6 +1,17 @@
 Temario Presidencia: novedades de cada versión
 (la más nueva arriba)
 
+v2.4.0
+- El Tema 0 se lee como un libro: la presentación sale solo la primera vez y después el tema es un texto seguido, con un capítulo por apartado.
+- Varias marcas en cada apartado: Leído (se pone sola al terminarlo), Lo sé explicar, Repasar, Tengo dudas e Importante.
+- Índice lateral con las marcas, filtros por marca y el apartado actual resaltado.
+- Al volver a un tema, te ofrece seguir en el apartado y la altura exactos donde lo dejaste.
+- Subrayados en cuatro colores con notas al margen, y una pestaña con todos tus subrayados.
+- Las palabras clave muestran su definición al pasar el ratón.
+- «Comprueba que lo entiendes» interactivo: solución oculta y botón para llevar la pregunta a tus tarjetas.
+- Un test de 12 preguntas al final de cada bloque, con explicación y tu mejor resultado.
+- Exportar el tema entero como libro en PDF, con portada, índice, subrayados y marcas.
+
 v2.3.1
 - Cada bloque ocupa ahora una cuña continua del hemiciclo en todas las filas: ya no se cuela ningún escaño de un bloque vecino.
 
