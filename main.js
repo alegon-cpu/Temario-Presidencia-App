@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, Menu, nativeTheme, net } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, nativeTheme, net, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 // Se carga antes del modo instalador (que desactiva leer dentro del .asar)
@@ -8,7 +8,7 @@ const AdmZip = require('adm-zip');
 const VERSION = app.getVersion(); // sale de package.json: solo hay que cambiarla allí
 const EXE_NAME = U.APP_NAME + '.exe';
 const WORK_NAME = 'temario-presidencia-update';
-let win = null;
+let win = null, libWin = null;
 
 // ---------- Modo instalador ----------
 // Para actualizar, la app vieja abre la versión NUEVA (ya descomprimida en Temp) con --tp-install.
@@ -104,13 +104,53 @@ app.whenReady().then(() => {
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) { e.preventDefault(); if (/^https:\/\//i.test(url)) shell.openExternal(url); } });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
   win.loadFile(path.join(__dirname, 'index.html'));
-  win.on('closed', () => { win = null; });
+  win.on('closed', () => { win = null; if (libWin && !libWin.isDestroyed()) libWin.close(); });
 });
+// Ajustes de las ventanas (tamaño y posición de la libreta)
+const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
+const readCfg = () => { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')) || {}; } catch (e) { return {}; } };
+const writeCfg = c => { try { fs.writeFileSync(cfgFile(), JSON.stringify(c, null, 2)); } catch (e) {} };
+function boundsVisible(b) {
+  const { screen } = require('electron');
+  return !!b && screen.getAllDisplays().some(d => { const a = d.workArea; return b.x < a.x + a.width - 80 && b.x + b.width > a.x + 80 && b.y >= a.y - 10 && b.y < a.y + a.height - 60; });
+}
 app.on('window-all-closed', () => { app.quit(); setTimeout(() => app.exit(0), 4000); });
 
 // ---------- IPC ----------
 const h = (ch, fn) => ipcMain.handle(ch, async (e, ...a) => { try { return { ok: true, v: await fn(...a, e) }; } catch (err) { return { ok: false, error: err.message || String(err) }; } });
 h('app:version', () => VERSION);
+// ---------- Libreta en ventana aparte ----------
+h('lib:open', top => {
+  if (libWin && !libWin.isDestroyed()) { libWin.setAlwaysOnTop(!!top); if (libWin.isMinimized()) libWin.restore(); libWin.show(); libWin.focus(); return true; }
+  const b = readCfg().libBounds;
+  libWin = new BrowserWindow(Object.assign({ width: 520, height: 780 }, boundsVisible(b) ? b : {}, {
+    minWidth: 360, minHeight: 420, title: 'Libreta · ' + U.APP_NAME, icon: path.join(__dirname, 'icon.png'), alwaysOnTop: !!top, show: false,
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#141113' : '#ffffff',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true }
+  }));
+  libWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  libWin.webContents.on('will-navigate', e => e.preventDefault());
+  libWin.once('ready-to-show', () => libWin.show());
+  libWin.loadFile(path.join(__dirname, 'index.html'), { hash: 'libreta-ventana' });
+  libWin.on('close', () => { const c = readCfg(); c.libBounds = libWin.getBounds(); writeCfg(c); });
+  libWin.on('closed', () => { libWin = null; });
+  return true;
+});
+h('lib:top', (top, e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.setAlwaysOnTop(!!top); });
+// ---------- Copia de seguridad ----------
+h('backup:save', async (json, e) => {
+  const d = new Date().toISOString().slice(0, 10);
+  const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender) || win, { title: 'Guardar copia de seguridad', defaultPath: path.join(app.getPath('documents'), 'temario-presidencia-copia-' + d + '.json'), filters: [{ name: 'Copia de Temario Presidencia', extensions: ['json'] }] });
+  if (r.canceled || !r.filePath) return null;
+  fs.writeFileSync(r.filePath, String(json));
+  return r.filePath;
+});
+h('backup:open', async e => {
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender) || win, { title: 'Recuperar una copia', properties: ['openFile'], filters: [{ name: 'Copia de Temario Presidencia', extensions: ['json'] }] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  if (fs.statSync(r.filePaths[0]).size > 30 * 1024 * 1024) throw new Error('El archivo es demasiado grande.');
+  return fs.readFileSync(r.filePaths[0], 'utf8');
+});
 
 // ---------- Actualizaciones (Releases de GitHub) ----------
 function installDir() { return path.dirname(process.execPath); }

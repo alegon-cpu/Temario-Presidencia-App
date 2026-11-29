@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 VER=$(node -p "require('./package.json').version")
 echo "Novedades de la $VER:"
 awk -v a="v$VER" '
-  /^v[0-9]/ { if (on) exit; if ($1==a) { on=1; getline; next } }
+  /^v[0-9]/ { if (on) exit; if ($1==a) { on=1; next } }
   on { print }' CHANGELOG.txt | sed -e '/^[[:space:]]*$/d'
 cat <<'TXT'
 

@@ -153,9 +153,58 @@ button:disabled{opacity:.55;cursor:default}
 .sw input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--crim)}
 .nov{border-left:3px solid var(--crim);padding:4px 0 4px 16px;margin-top:18px}
 .nov h3 span{font:500 14px Inter,sans-serif;color:var(--soft);margin-left:8px}
+.dock{position:fixed;right:18px;bottom:18px;z-index:30;display:flex;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.dock button{min-height:44px;padding:8px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;display:flex;align-items:center;gap:8px;font-size:15px}
+.dock svg{width:18px;height:18px;flex:none}
+.dock .pomo b{font-variant-numeric:tabular-nums;font-family:Sora,sans-serif}
+.dock .pomo span{font-size:13px;font-weight:500;color:var(--soft)}
+.dock .pomo.run{background:var(--crim);border-color:var(--crim);color:#fff}
+.dock .pomo.brk{background:#2a8a5a;border-color:#2a8a5a;color:#fff}
+.dock .pomo.run span,.dock .pomo.brk span{color:#fff;opacity:.85}
+.dock #pomoreset{padding:8px 10px}
+.lib{position:fixed;top:0;right:0;bottom:0;width:min(500px,100%);z-index:40;background:var(--bg);border-left:1px solid var(--line);box-shadow:-14px 0 40px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .22s ease;visibility:hidden}
+.lib.open{transform:none;visibility:visible}
+.libin{display:flex;flex-direction:column;gap:10px;padding:18px;height:100%}
+.libhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.libhead select{flex:1;min-width:10em;font:16px Inter,sans-serif;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.libtitle{font:600 21px Sora,sans-serif;border:0;border-bottom:2px solid var(--crim);padding:8px 2px;background:transparent;color:var(--ink);width:100%}
+.libbody{flex:1;min-height:200px;resize:none;margin:0;font:16px/28px Inter,sans-serif;padding:4px 14px 14px 46px;border-radius:12px;border:1px solid var(--line);background-color:var(--panel);background-image:linear-gradient(90deg,transparent 34px,color-mix(in srgb,var(--crim) 35%,transparent) 34px,color-mix(in srgb,var(--crim) 35%,transparent) 35px,transparent 35px),repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px);background-attachment:local;background-position:0 4px}
+.libfoot{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--soft);flex-wrap:wrap;align-items:center}
+.sm{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:14px}
+.sm.pri{background:var(--crim);border-color:var(--crim);color:#fff}
+body.solo .app,body.solo .dock{display:none}
+body.solo .lib{inset:0;width:auto;transform:none;border:0;box-shadow:none;transition:none;visibility:visible}
+.cont{margin-top:20px;border-radius:16px;padding:20px 22px;background:var(--crim);color:#fff;display:grid;gap:4px;text-decoration:none}
+.cont small{font-weight:600;font-size:14px;opacity:.9}
+.cont strong{font-family:Sora,sans-serif;font-size:21px;line-height:1.15}
+.cont span{opacity:.9;font-size:14.5px}
+.homeacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:22px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+.tile b{display:block;font:700 34px Sora,sans-serif;line-height:1.1}
+.tile span{color:var(--soft);font-size:14px}
+.heat{display:grid;grid-template-rows:repeat(7,15px);grid-auto-flow:column;grid-auto-columns:15px;gap:4px;margin-top:14px;padding-bottom:6px}
+.heat i{border-radius:3px;background:var(--line)}
+.fc{border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px);margin-top:22px;display:grid;gap:14px;background:var(--panel);max-width:760px}
+.fc .q{font:600 23px/1.3 Sora,sans-serif}
+.fc .notes{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:16px}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rate button{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.rate button:hover{border-color:var(--crim)}
+.bmk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.bmk a{text-decoration:none}
+input.f{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.cardl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+.cardl summary{cursor:pointer;font-weight:600}
+.cardl p{margin:6px 0 0;white-space:pre-wrap;color:var(--soft)}
+.badge{margin-left:auto;background:var(--acc);color:#2a1a00;border-radius:999px;font-size:12.5px;padding:1px 8px;font-weight:700}
+.nav a.on .badge{background:var(--side);color:#fff}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.radio input{width:20px;height:20px;margin-top:2px;accent-color:var(--crim)}
+kbd{font:600 13px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--panel)}
 @media(max-width:1000px){.home,.two{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.ph::after{display:none}}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--side);color:#fff;padding:10px 16px}.top b{font-family:Sora,sans-serif}.top button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600}.side{display:none;position:fixed;inset:64px 0 0 0;z-index:9}.side.open{display:block}}
-@media(max-width:600px){.phases{grid-template-columns:minmax(0,1fr)}.fig{min-height:250px}table{font-size:13px}th,td{padding:7px 5px}.pn a{max-width:100%}}
+@media(max-width:600px){.dock{right:8px;left:8px;bottom:8px;justify-content:center}.dock .pomo span,.dock .lbl{display:none}.phases{grid-template-columns:minmax(0,1fr)}.fig{min-height:250px}table{font-size:13px}th,td{padding:7px 5px}.pn a{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.seat{transition:none}}
 </style>
 </head>
@@ -172,6 +221,13 @@ button:disabled{opacity:.55;cursor:default}
   </aside>
   <main id="main"><div class="wrap" id="view"></div></main>
 </div>
+<div class="dock" id="dock" role="toolbar" aria-label="Herramientas de estudio">
+  <button type="button" id="bmbtn" title="Marcar por dónde voy (Ctrl+D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="lbl">Marcador</span></button>
+  <button type="button" id="libbtn" title="Abrir la libreta (Ctrl+L)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M9 3v18M12 8h4M12 12h4"/></svg><span class="lbl">Libreta</span></button>
+  <button type="button" id="pomo" class="pomo"><b>25:00</b><span>Temporizador</span></button>
+  <button type="button" id="pomoreset" title="Reiniciar el temporizador" aria-label="Reiniciar el temporizador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+</div>
+<aside class="lib" id="lib" aria-label="Libreta" aria-hidden="true"></aside>
 <script>
 {
 const B=[
@@ -377,7 +433,8 @@ function drawTree(){
   }).join("");
 }
 function drawNav(){
-  nav.innerHTML=[["inicio","Inicio"],["plan-0","Plan 0"],["indice","Índice del temario"],["ajustes","Ajustes y novedades"]].map(([h,t])=>`<a href="#${h}" class="${cur.v===h?"on":""}">${t}</a>`).join("");
+  const due=typeof dueCards==="function"?dueCards().length+dueRevs().length:0;
+  nav.innerHTML=[["inicio","Inicio"],["plan-0","Plan 0"],["indice","Índice del temario"],["repaso","Repaso"],["estudio","Mi estudio"],["marcadores","Marcadores"],["ajustes","Ajustes y novedades"]].map(([h,t])=>`<a href="#${h}" class="${cur.v===h?"on":""}">${t}${h==="repaso"&&due?`<span class="badge">${due}</span>`:h==="marcadores"&&st.bm&&st.bm.length?`<span class="badge">${st.bm.length}</span>`:""}</a>`).join("");
 }
 
 function vHome(){
@@ -385,6 +442,7 @@ function vHome(){
   const nx=T.find(x=>sOf(x.n)<2);
   return `<h1>Tu hemiciclo de estudio</h1>
   <p class="lead">Cada escaño es un tema. Se colorea a medida que lo estudias: claro si está pendiente, medio si lo estás estudiando, intenso cuando lo dominas. Pulsa cualquier escaño para abrir su tema.</p>
+  <div class="homeacts" style="margin-top:4px">${st.last?`<a class="cont" href="#${esc(st.last.h)}" data-go="last"><small>Continuar donde lo dejaste</small><strong>${esc(st.last.t)}</strong><span>${st.last.sec?esc(st.last.sec):"Vuelves a la misma altura de la página"}</span></a>`:""}${(dueCards().length+dueRevs().length)?`<a class="cont" href="#repaso" style="background:#2a8a5a"><small>Repaso de hoy</small><strong>${dueCards().length} tarjetas · ${dueRevs().length} temas</strong><span>Unos minutos de repaso fijan lo que ya estudiaste</span></a>`:""}${st.bm.length?`<a class="cont" href="#marcadores" style="background:var(--ink);color:var(--bg)"><small>Marcadores</small><strong>${esc(st.bm[0].t)}</strong><span>${st.bm.length} guardado${st.bm.length>1?"s":""}</span></a>`:""}</div>
   <div class="home">
     <div><div class="fig" id="hemi" role="img" aria-label="Hemiciclo con 115 escaños, uno por tema"></div>
     <p class="ts">${done} dominados · ${doing} en estudio · ${T.length-done-doing} pendientes</p></div>
@@ -457,13 +515,21 @@ function vTema(n){
     <div class="two"><div><h2>Lo que tendrá este tema</h2>${COMMON.map(g=>`<p class="gl">${g[0]}</p><ol class="st" start="${c+1}">${g[1].map(it=>{c++;return `<li>${it}</li>`}).join("")}</ol>`).join("")}</div>
     <div><h2>Específico de ${esc(x.b.name.toLowerCase())}</h2><ul class="plain">${SPEC[x.b.id].map(it=>`<li>${it}</li>`).join("")}</ul></div></div>`;
   }
-  return head+body+`<section><h2>Tus notas</h2><textarea id="nota" data-note="${n}" placeholder="Apunta ideas, dudas o preguntas sobre este tema…">${esc(st.n[n]||"")}</textarea><p class="ts">Las notas se guardan solo en este navegador.</p></section>
+  const cards=st.cards[n]||[],rv=st.rev[n];
+  const study=`<section><h2>Repaso espaciado</h2><p>${rv?`Próximo repaso: <strong>${rv.due<=today()?"hoy":fmtDay(rv.due)}</strong> (repaso ${rv.s+1} de ${INT.length}). Cada vez que lo repases bien, el siguiente se aleja: 1, 3, 7, 21, 60 y 120 días.`:"Cuando marques este tema como «Dominado», te propondré repasarlo a 1, 3, 7, 21 y 60 días para que no se olvide."}</p></section>
+  <section><h2>Tus tarjetas de memoria (${cards.length})</h2><p>Escribe preguntas sobre el tema y respóndelas de memoria: recordar sin mirar es lo que más ayuda a fijar lo estudiado.</p>
+  <div class="grp" style="display:grid;gap:8px"><input class="f" id="cq" placeholder="Pregunta. Ej.: ¿Qué mide el IPC?"><textarea id="ca" placeholder="Respuesta" style="min-height:80px;margin:0"></textarea><div class="row"><button type="button" class="b1" data-card-add="${n}">Añadir tarjeta</button></div></div>
+  ${cards.map(c=>`<div class="cardl"><details><summary>${esc(c.q)}</summary><p>${esc(c.a)||"(sin respuesta)"}</p></details><button type="button" class="sm" data-card-del="${n}:${c.id}">Borrar</button></div>`).join("")}
+  ${cards.length?`<div class="row" style="justify-content:flex-start;margin-top:12px"><button type="button" class="b2" data-card-study="${n}">Repasar las tarjetas de este tema</button></div>`:""}</section>
+  <section><h2>Explícalo sin mirar</h2><p>Cierra los apuntes y explica el tema como si se lo contaras a alguien que no sabe nada. Después compara y apunta lo que olvidaste: ahí está lo que debes repasar.</p><textarea data-fey="${n}" placeholder="Mi explicación con mis palabras…">${esc(st.fey[n]||"")}</textarea></section>`;
+  return head+body+study+`<section><h2>Tus notas</h2><textarea id="nota" data-note="${n}" placeholder="Apunta ideas, dudas o preguntas sobre este tema…">${esc(st.n[n]||"")}</textarea><p class="ts">Para apuntes largos usa la <a href="#" data-lib-open="1">Libreta</a> (Ctrl+L): puedes vincular una página a este tema.</p></section>
   <section><h2>Otros temas del bloque</h2><div class="chips">${x.b.t.map(y=>`<a href="#tema-${y[0]}" class="${y[0]===n?"on":""}">${y[0]}. ${esc(y[1])}</a>`).join("")}</div></section>
   <div class="pn">${i>0?`<a href="#tema-${pv.n}">← ${lbl(pv.n)}. ${esc(pv.t)}</a>`:"<span></span>"}${nx?`<a href="#tema-${nx.n}">${lbl(nx.n)}. ${esc(nx.t)} →</a>`:""}</div>`;
 }
 
 // ---------- Novedades (cambiar en cada versión, junto con package.json y CHANGELOG.txt) ----------
 const NOVEDADES=[
+["1.1.0","Marcadores, libreta y repaso",["Marcadores: guarda el punto exacto por donde vas (Ctrl+D) y «Continuar donde lo dejaste»","Libreta con páginas, como panel superpuesto o en ventana aparte (Ctrl+L), vinculable a cada tema","Tarjetas de memoria por tema con repaso espaciado y sesiones mezcladas","Repaso espaciado de los temas dominados (1, 3, 7, 21, 60 y 120 días)","«Explícalo sin mirar» en cada tema","Temporizador Pomodoro y «Mi estudio» con racha y mapa de días","Copia de seguridad para guardar y recuperar todo tu progreso","Fuentes incluidas: la app funciona sin internet"]],
 ["1.0.0","Primera versión",["Hemiciclo de estudio: cada escaño es un tema y se colorea al estudiarlo","Plan 0 con rutina semanal, fases por años, checklists y recursos","Índice con el Tema 0 y los 114 temas en 9 bloques","Página para cada tema con su estructura, estado y notas","Actualización automática desde GitHub"]]
 ];
 
@@ -479,8 +545,15 @@ function vAjustes(){
   <div class="row" style="justify-content:flex-start;margin-top:16px"><button type="button" class="b1" data-act="check">Buscar actualizaciones</button><button type="button" class="b2" data-act="page">Ver versiones en GitHub</button></div>
   <p class="ts">La app busca versiones nuevas al abrirse, cada 5 minutos y al volver a la ventana. Tu progreso y tus notas no se tocan al actualizar.</p>`
   :`<p>Las actualizaciones automáticas solo funcionan en la app de escritorio para Windows.</p>`}</section>
+  <section><h2>Libreta</h2>
+  <label class="radio"><input type="radio" name="libmode" value="overlay" ${st.cfg.libMode!=="window"?"checked":""}><span><strong>Panel que se superpone</strong><br><span class="ts">Se abre a la derecha, encima del temario, con el botón «Libreta» o Ctrl+L.</span></span></label>
+  ${API?`<label class="radio"><input type="radio" name="libmode" value="window" ${st.cfg.libMode==="window"?"checked":""}><span><strong>Ventana aparte</strong><br><span class="ts">Se abre en su propia ventana, que puedes mover a otra pantalla.</span></span></label>
+  <label class="sw"><input type="checkbox" id="libtop2" ${st.cfg.libTop?"checked":""}><span><strong>Ventana de la libreta siempre encima</strong><br><span class="ts">Así se queda visible mientras lees el temario.</span></span></label>`:""}</section>
+  <section><h2>Temporizador de estudio</h2><p>Método Pomodoro: un bloque de estudio y un descanso corto. Cada minuto de estudio cuenta en «Mi estudio».</p>
+  <div class="row" style="justify-content:flex-start;align-items:center"><label class="ts" for="pw">Estudio (min)</label><input class="f" id="pw" type="number" min="1" max="90" value="${st.cfg.work}" style="width:6em"><label class="ts" for="pb">Descanso (min)</label><input class="f" id="pb" type="number" min="1" max="90" value="${st.cfg.brk}" style="width:6em"></div></section>
+  <section><h2>Atajos de teclado</h2><ul class="plain"><li><kbd>Ctrl</kbd> + <kbd>L</kbd> abrir o cerrar la libreta</li><li><kbd>Ctrl</kbd> + <kbd>D</kbd> guardar un marcador aquí</li><li><kbd>Ctrl</kbd> + <kbd>K</kbd> buscar un tema</li><li>En el repaso: <kbd>Espacio</kbd> muestra la respuesta y <kbd>1</kbd>–<kbd>4</kbd> la puntúan</li></ul></section>
   <section><h2>Novedades</h2>${NOVEDADES.map(n=>`<div class="nov"><h3>Versión ${esc(n[0])}<span>${esc(n[1])}</span></h3><ul class="plain">${n[2].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</section>
-  <section><h2>Tus datos</h2><p>Tu progreso, las casillas y las notas se guardan en este ordenador, aparte del programa. Al actualizar no se pierden.</p><div class="row" style="justify-content:flex-start"><button type="button" class="b2" data-act="reset">Borrar todo mi progreso</button></div></section>`;
+  <section><h2>Tus datos</h2><p>Tu progreso, casillas, notas, tarjetas, marcadores y libreta se guardan en este ordenador, aparte del programa. Al actualizar no se pierden. Guarda una copia de vez en cuando por si cambias de ordenador.</p><div class="row" style="justify-content:flex-start"><button type="button" class="b1" data-act="export">${API?"Guardar copia de seguridad":"Copiar copia de seguridad"}</button>${API?`<button type="button" class="b2" data-act="import">Recuperar una copia</button>`:""}<button type="button" class="b2" data-act="reset">Borrar todo mi progreso</button></div></section>`;
 }
 const updBar=document.getElementById("updbar");
 function setBar(html){updBar.innerHTML=html;updBar.hidden=!html}
@@ -560,37 +633,277 @@ view.addEventListener("click",e=>{
   const a=e.target.closest("[data-act]");if(!a)return;
   if(a.dataset.act==="check")checkUpd(true);
   if(a.dataset.act==="page"&&API)API.updatePage();
+  if(a.dataset.act==="export")exportBackup();
+  if(a.dataset.act==="import")importBackup();
   if(a.dataset.act==="reset"){const o=overlay(`<h2>¿Borrar todo tu progreso?</h2><p>Se quitan los estados de los temas, las casillas marcadas y tus notas. No se puede deshacer.</p><div class="row"><button type="button" class="b2" data-u="no">Cancelar</button><button type="button" class="b1" data-u="yes">Borrar</button></div>`);
-    o.addEventListener("click",ev=>{const b=ev.target.closest("[data-u]");if(!b)return;if(b.dataset.u==="yes"){st.s={};st.c={};st.n={};save();toast("Progreso borrado.")}closeOv()})}
+    o.addEventListener("click",ev=>{const b=ev.target.closest("[data-u]");if(!b)return;if(b.dataset.u==="yes"){st.s={};st.c={};st.n={};st.bm=[];st.cards={};st.rev={};st.log={};st.fey={};delete st.last;save();rerender();toast("Progreso borrado.")}closeOv()})}
 });
 view.addEventListener("change",e=>{if(e.target.id==="autoUpdate"){st.cfg.autoUpdate=e.target.checked;save()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const o=document.getElementById("ov");if(o&&!o.querySelector("button:disabled"))closeOv()}});
 
+// ---------- Datos de estudio: marcadores, tarjetas, repasos, minutos ----------
+const DAYMS=864e5,MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/DAYMS);
+const dayKey=d=>new Date(d*DAYMS).toISOString().slice(0,10);
+const fmtDay=d=>{const x=new Date(d*DAYMS);return x.getUTCDate()+" "+MESES.at(x.getUTCMonth())};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+st.bm=st.bm||[];st.cards=st.cards||{};st.rev=st.rev||{};st.log=st.log||{};st.fey=st.fey||{};
+st.cfg=Object.assign({autoUpdate:true,libMode:"overlay",libTop:true,work:25,brk:5},st.cfg);
+const INT=[1,3,7,21,60,120];
+function setStatus(n,v){
+  st.s[n]=v;
+  if(v===2&&!st.rev[n])st.rev[n]={s:0,due:today()+INT[0]};
+  if(v<2)delete st.rev[n];
+  save();
+}
+const dueRevs=()=>Object.keys(st.rev).filter(n=>st.rev[n].due<=today()).map(Number).sort((a,b)=>a-b);
+const allCards=()=>{const o=[];for(const n in st.cards)for(const c of st.cards[n])o.push([+n,c]);return o};
+const dueCards=f=>allCards().filter(([n,c])=>c.due<=today()&&(f==null||n===f));
+function streak(){let d=today(),k=0;if(!st.log[dayKey(d)])d--;while(st.log[dayKey(d)]){k++;d--}return k}
+const pageTitle=h=>{const m=/^tema-(\d+)$/.exec(h);if(m&&byN(+m[1]))return lbl(+m[1])+". "+byN(+m[1]).t;return {"plan-0":"Plan 0","indice":"Índice del temario","ajustes":"Ajustes y novedades","estudio":"Mi estudio","repaso":"Repaso","marcadores":"Marcadores"}[h]||"Inicio"};
+function sectionHere(){let t="";for(const h of view.querySelectorAll("h2")){if(h.offsetTop-mainEl.offsetTop<=mainEl.scrollTop+90)t=h.textContent;else break}return t}
+
+// Continuar donde lo dejaste
+let lastSaveT=0;
+function trackLast(){
+  if(["inicio","marcadores","ajustes","estudio","repaso"].includes(cur.v))return;
+  st.last={h:cur.v,y:Math.round(mainEl.scrollTop),t:pageTitle(cur.v),sec:sectionHere(),d:Date.now()};
+  if(Date.now()-lastSaveT>800){lastSaveT=Date.now();save()}
+}
+mainEl.addEventListener("scroll",()=>{clearTimeout(trackLast._t);trackLast._t=setTimeout(trackLast,300)});
+let pendingY=null;
+function goTo(h,y){if(location.hash.slice(1)===h){mainEl.scrollTop=y}else{pendingY=y;location.hash=h}}
+
+// Marcadores
+function addBookmark(){
+  if(document.getElementById("ov"))return;
+  const sec=sectionHere(),t=pageTitle(cur.v)+(sec&&!/^Tema \d/.test(sec)?" › "+sec:"");
+  const o=overlay(`<span class="k">Nuevo marcador</span><h2>Marcar por dónde voy</h2><label class="ts" for="bmname">Nombre</label><input class="f" id="bmname" value="${esc(t)}"><label class="ts" for="bmnote">Nota (opcional): qué te quedaba por hacer</label><textarea id="bmnote" style="min-height:90px;margin:0"></textarea><div class="row"><button type="button" class="b2" data-u="no">Cancelar</button><button type="button" class="b1" data-u="ok">Guardar marcador</button></div>`);
+  const nm=o.querySelector("#bmname");nm.focus();nm.select();
+  o.addEventListener("click",e=>{const b=e.target.closest("[data-u]");if(!b)return;
+    if(b.dataset.u==="ok"){st.bm.unshift({id:uid(),h:cur.v,y:Math.round(mainEl.scrollTop),t:nm.value.trim()||t,note:o.querySelector("#bmnote").value.trim(),d:Date.now()});save();toast("Marcador guardado.");drawNav();if(cur.v==="inicio"||cur.v==="marcadores")route()}
+    closeOv()});
+  nm.addEventListener("keydown",e=>{if(e.key==="Enter")o.querySelector("[data-u=ok]").click()});
+}
+const fmtDate=ms=>{const d=new Date(ms);return d.getDate()+" "+MESES.at(d.getMonth())+", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function vMarcadores(){
+  return `<h1>Marcadores</h1><p class="lead">Guarda el punto exacto por donde vas con el botón «Marcador» o con Ctrl+D. Al abrir uno, vuelves a esa página y a esa altura.</p>
+  ${st.last?`<a class="cont" href="#${esc(st.last.h)}" data-go="last"><small>Continuar donde lo dejaste</small><strong>${esc(st.last.t)}</strong><span>${st.last.sec?esc(st.last.sec)+" · ":""}${fmtDate(st.last.d)}</span></a>`:""}
+  <section>${st.bm.length?st.bm.map(b=>`<div class="bmk"><div><strong>${esc(b.t)}</strong><div class="ts">${fmtDate(b.d)}${b.note?" · "+esc(b.note):""}</div></div><div class="row" style="margin:0"><button type="button" class="sm" data-bm-del="${b.id}">Borrar</button><button type="button" class="sm pri" data-bm-go="${b.id}">Ir</button></div></div>`).join(""):`<p class="note">Aún no tienes marcadores. Pulsa «Marcador» abajo a la derecha cuando quieras dejar una página a medias.</p>`}</section>`;
+}
+
+// Tarjetas de memoria (práctica de recuperación + repaso espaciado)
+function rateCard(c,r){
+  c.ef=c.ef||2.5;c.iv=c.iv||0;
+  if(r===0){c.iv=0;c.ef=Math.max(1.3,c.ef-.2);c.due=today()}
+  else if(r===1){c.iv=Math.max(1,Math.round(c.iv*1.2));c.ef=Math.max(1.3,c.ef-.15);c.due=today()+c.iv}
+  else if(r===2){c.iv=c.iv<1?1:c.iv<3?3:Math.round(c.iv*c.ef);c.due=today()+c.iv}
+  else{c.iv=c.iv<1?3:Math.round(c.iv*c.ef*1.3);c.ef+=.15;c.due=today()+c.iv}
+  c.reps=(c.reps||0)+1;save();
+}
+let sess=null,sessFilter=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startSess(mode){
+  let list=mode==="mix"?shuffle(allCards()).slice(0,10):mode==="tema"?shuffle(allCards().filter(([n])=>n===sessFilter)):dueCards(sessFilter);
+  // intercalado: las tarjetas de hoy salen mezcladas de varios temas y bloques
+  if(mode==="due")list=shuffle(list);
+  sess={q:list.map(([n,c])=>[n,c.id]),i:0,shown:false,ok:0,again:0};
+}
+const findCard=(n,id)=>(st.cards[n]||[]).find(c=>c.id===id);
+function vRepaso(){
+  const revs=dueRevs(),dc=dueCards(sessFilter);
+  let h=`<h1>Repaso</h1><p class="lead">Recordar sin mirar y repasar cada vez más espaciado son las dos técnicas de estudio con más evidencia. Aquí se juntan las dos.</p>`;
+  if(sess&&sess.i<sess.q.length){
+    const [n,id]=sess.q[sess.i],c=findCard(n,id);
+    if(!c){sess.i++;return vRepaso()}
+    const x=byN(n);
+    h+=`<div class="fc"><span class="ts">Tarjeta ${sess.i+1} de ${sess.q.length} · ${lbl(n)}. ${esc(x.t)}</span><div class="q">${esc(c.q)}</div>
+    ${sess.shown?`<div class="notes" style="white-space:pre-wrap">${esc(c.a)}</div><p class="ts">¿Qué tal la has recordado?</p><div class="rate"><button type="button" data-rate="0">Otra vez</button><button type="button" data-rate="1">Difícil</button><button type="button" data-rate="2">Bien</button><button type="button" data-rate="3">Fácil</button></div>`
+    :`<textarea id="try" placeholder="Intenta responder de memoria antes de mirar (opcional)" style="min-height:90px;margin:0"></textarea><div class="row"><button type="button" class="b3" data-sess="stop">Terminar</button><button type="button" class="b1" data-sess="show">Mostrar respuesta</button></div>`}</div>`;
+    return h;
+  }
+  if(sess&&sess.q.length){h+=`<div class="fc"><div class="q">Sesión terminada</div><p>Has repasado ${sess.q.length} tarjetas: ${sess.ok} bien a la primera${sess.again?` y ${sess.again} para volver a ver`:""}.</p><div class="row" style="justify-content:flex-start"><button type="button" class="b2" data-sess="close">Volver</button></div></div>`;return h}
+  h+=`<section><h2>Tarjetas para hoy${sessFilter!=null?` · ${lbl(sessFilter)}`:""}</h2>
+  <p>${dc.length?`Tienes ${dc.length} tarjeta${dc.length>1?"s":""} pendiente${dc.length>1?"s":""}.${sessFilter==null?" Salen mezcladas de varios temas: intercalar ayuda a distinguir conceptos.":""}`:"No te toca repasar ninguna tarjeta hoy."} ${allCards().length?"":"Crea tarjetas en la página de cada tema, en «Tus tarjetas de memoria»."}</p>
+  <div class="row" style="justify-content:flex-start">${dc.length?`<button type="button" class="b1" data-sess="due">Empezar repaso (${dc.length})</button>`:""}${allCards().length>1?`<button type="button" class="b2" data-sess="mix">Sesión mixta: 10 al azar</button>`:""}${sessFilter!=null?`<button type="button" class="b2" data-sess="all">Ver todos los temas</button>`:""}</div></section>
+  <section><h2>Temas que toca repasar</h2>${revs.length?revs.map(n=>`<div class="bmk"><div><a href="#tema-${n}"><strong>${lbl(n)}. ${esc(byN(n).t)}</strong></a><div class="ts">Repaso ${st.rev[n].s+1}. Vuelve a explicarlo sin mirar y comprueba lo que olvidaste.</div></div><div class="row" style="margin:0"><button type="button" class="sm" data-rev-hard="${n}">Me costó</button><button type="button" class="sm pri" data-rev-ok="${n}">Repasado</button></div></div>`).join(""):`<p>Ningún tema pendiente de repaso hoy. Cuando marques un tema como «Dominado», te lo propondré a 1, 3, 7, 21 y 60 días.</p>`}</section>`;
+  return h;
+}
+
+// Mi estudio: racha, minutos y mapa de los últimos 3 meses
+function vEstudio(){
+  const t=today(),wk=Array.from({length:7},(_,i)=>st.log[dayKey(t-i)]||0).reduce((a,b)=>a+b,0);
+  const tot=Object.values(st.log).reduce((a,b)=>a+b,0),dom=T.filter(x=>sOf(x.n)===2).length;
+  const days=[];for(let d=t-83-((new Date((t-83)*DAYMS).getUTCDay()+6)%7);d<=t;d++)days.push(d);
+  const mx=Math.max(25,...days.map(d=>st.log[dayKey(d)]||0));
+  return `<h1>Mi estudio</h1><p class="lead">Tu constancia en números. Usa el temporizador de abajo a la derecha: cada minuto de estudio se apunta aquí.</p>
+  <div class="tiles"><div class="tile"><b>${streak()}</b><span>días seguidos estudiando</span></div><div class="tile"><b>${wk}</b><span>minutos en los últimos 7 días</span></div><div class="tile"><b>${Math.round(tot/60*10)/10}</b><span>horas en total</span></div><div class="tile"><b>${dom}</b><span>temas dominados de ${T.length}</span></div><div class="tile"><b>${allCards().length}</b><span>tarjetas de memoria</span></div></div>
+  <section><h2>Últimos 3 meses</h2><div class="heat scroll" role="img" aria-label="Minutos estudiados por día">${days.map(d=>{const m=st.log[dayKey(d)]||0;return `<i title="${fmtDay(d)}: ${m} min" style="${m?`background:color-mix(in srgb,var(--crim) ${Math.round(25+75*m/mx)}%,var(--bg))`:""}"></i>`}).join("")}</div><p class="ts">Cada cuadrado es un día; cuanto más oscuro, más minutos.</p></section>
+  <section><h2>Para hoy</h2><p>${dueCards().length} tarjetas y ${dueRevs().length} temas por repasar.</p><div class="row" style="justify-content:flex-start"><a class="b1" href="#repaso" style="text-decoration:none;display:inline-flex;align-items:center">Ir al repaso</a></div></section>`;
+}
+
+// Temporizador Pomodoro
+const pomo={on:false,brk:false,left:st.cfg.work*60,acc:0,t:null};
+const dock=document.getElementById("dock"),pomoBtn=document.getElementById("pomo");
+function drawPomo(){
+  const m=Math.floor(pomo.left/60),s=pomo.left%60;
+  pomoBtn.querySelector("b").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  pomoBtn.querySelector("span").textContent=pomo.brk?"Descanso":pomo.on?"Estudiando":"Temporizador";
+  pomoBtn.className="pomo"+(pomo.on?(pomo.brk?" brk":" run"):"");
+  pomoBtn.title=pomo.on?"Pausar":"Empezar "+st.cfg.work+" min de estudio";
+}
+function notify(t){toast(t);try{new Notification("Temario Presidencia",{body:t,silent:false})}catch(e){}}
+function tick(){
+  pomo.left--;
+  if(!pomo.brk&&++pomo.acc>=60){pomo.acc=0;const k=dayKey(today());st.log[k]=(st.log[k]||0)+1;save()}
+  if(pomo.left<=0){
+    if(!pomo.brk){pomo.brk=true;pomo.left=st.cfg.brk*60;notify(`¡Bien hecho! ${st.cfg.work} minutos de estudio. Descansa ${st.cfg.brk} minutos.`)}
+    else{pomo.brk=false;pomo.on=false;clearInterval(pomo.t);pomo.left=st.cfg.work*60;notify("Fin del descanso. Cuando quieras, empieza otra ronda.")}
+  }
+  drawPomo();if(cur.v==="estudio"&&pomo.acc===0&&!pomo.brk)route();
+}
+pomoBtn.addEventListener("click",()=>{pomo.on=!pomo.on;clearInterval(pomo.t);if(pomo.on)pomo.t=setInterval(tick,1000);drawPomo()});
+document.getElementById("pomoreset").addEventListener("click",()=>{pomo.on=false;pomo.brk=false;clearInterval(pomo.t);pomo.left=st.cfg.work*60;pomo.acc=0;drawPomo()});
+drawPomo();
+
+// ---------- Libreta ----------
+const LIBKEY="temario-libreta";
+const loadLib=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(LIBKEY)||"null")}catch(e){}if(!o||!Array.isArray(o.pages)||!o.pages.length)o={pages:[{id:uid(),title:"Mi libreta",body:"",tema:null,upd:Date.now()}]};if(!o.pages.find(p=>p.id===o.cur))o.cur=o.pages[0].id;return o};
+let lib=loadLib();
+const saveLib=()=>{try{localStorage.setItem(LIBKEY,JSON.stringify(lib))}catch(e){}};
+const libEl=document.getElementById("lib");
+const SOLO=location.hash==="#libreta-ventana";
+const curPage=()=>lib.pages.find(p=>p.id===lib.cur)||lib.pages[0];
+function renderLib(){
+  const p=curPage(),tn=/^tema-(\d+)$/.exec(cur.v||""),words=(p.body.trim().match(/\S+/g)||[]).length;
+  const pages=[...lib.pages].sort((a,b)=>b.upd-a.upd);
+  libEl.innerHTML=`<div class="libin"><div class="libhead"><strong style="font-family:Sora,sans-serif;font-size:18px;margin-right:auto">Libreta</strong>
+  ${SOLO?(API?`<label class="ts" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="libtop" ${st.cfg.libTop?"checked":""}> Siempre encima</label>`:"")
+  :`${API?`<button type="button" class="sm" data-lib="win" title="Abrir la libreta en su propia ventana">Abrir en ventana</button>`:""}<button type="button" class="sm" data-lib="close" title="Cerrar (Esc)">Cerrar</button>`}</div>
+  <div class="libhead"><select id="libsel" aria-label="Página de la libreta">${pages.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.title||"Sin título")}${x.tema!=null?" · "+lbl(x.tema):""}</option>`).join("")}</select><button type="button" class="sm" data-lib="new">Nueva página</button><button type="button" class="sm" data-lib="del">Borrar</button></div>
+  <input class="libtitle" id="libtitle" value="${esc(p.title)}" placeholder="Título de la página" aria-label="Título de la página">
+  <textarea class="libbody" id="libbody" placeholder="Escribe aquí tus apuntes, resúmenes, dudas o esquemas…">${esc(p.body)}</textarea>
+  <div class="libfoot"><span>${p.tema!=null?`Vinculada a ${SOLO?lbl(p.tema):`<a href="#tema-${p.tema}" data-lib="goto">${lbl(p.tema)}</a>`} · <a href="#" data-lib="unlink">quitar</a>`:(!SOLO&&tn?`<a href="#" data-lib="link">Vincular a ${lbl(+tn[1])}</a>`:"Página libre")}</span><span id="libinfo">${words} palabras · guardado</span></div></div>`;
+}
+function openLib(){
+  if(!SOLO&&st.cfg.libMode==="window"&&API&&API.openLib){API.openLib(st.cfg.libTop);return}
+  lib=loadLib();renderLib();libEl.classList.add("open");libEl.setAttribute("aria-hidden","false");setTimeout(()=>{const b=document.getElementById("libbody");if(b)b.focus()},120);
+}
+function closeLib(){libEl.classList.remove("open");libEl.setAttribute("aria-hidden","true")}
+const libOpen=()=>libEl.classList.contains("open");
+libEl.addEventListener("input",e=>{
+  const p=curPage();
+  if(e.target.id==="libbody")p.body=e.target.value;else if(e.target.id==="libtitle")p.title=e.target.value;else return;
+  p.upd=Date.now();saveLib();const i=document.getElementById("libinfo");if(i)i.textContent=((p.body.trim().match(/\S+/g)||[]).length)+" palabras · guardado";
+  if(e.target.id==="libtitle"){const o=libEl.querySelector(`#libsel option[value="${p.id}"]`);if(o)o.textContent=(p.title||"Sin título")+(p.tema!=null?" · "+lbl(p.tema):"")}
+});
+libEl.addEventListener("change",e=>{
+  if(e.target.id==="libsel"){lib.cur=e.target.value;saveLib();renderLib()}
+  if(e.target.id==="libtop"){st.cfg.libTop=e.target.checked;save();if(API&&API.libTop)API.libTop(st.cfg.libTop)}
+});
+libEl.addEventListener("click",e=>{
+  const b=e.target.closest("[data-lib]");if(!b)return;const a=b.dataset.lib,p=curPage();
+  if(a!=="goto")e.preventDefault();
+  if(a==="close")closeLib();
+  if(a==="win"){closeLib();API.openLib(st.cfg.libTop)}
+  if(a==="new"){const tn=/^tema-(\d+)$/.exec(cur.v||"");const np={id:uid(),title:tn&&!SOLO?lbl(+tn[1])+". "+byN(+tn[1]).t:"Página nueva",body:"",tema:tn&&!SOLO?+tn[1]:null,upd:Date.now()};lib.pages.push(np);lib.cur=np.id;saveLib();renderLib();document.getElementById("libtitle").select()}
+  if(a==="del"){if(b.dataset.sure){lib.pages=lib.pages.filter(x=>x.id!==p.id);if(!lib.pages.length)lib.pages.push({id:uid(),title:"Mi libreta",body:"",tema:null,upd:Date.now()});lib.cur=lib.pages[0].id;saveLib();renderLib()}else{b.dataset.sure="1";b.textContent="¿Seguro? Pulsa otra vez";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Borrar"}},3000)}}
+  if(a==="link"){const tn=/^tema-(\d+)$/.exec(cur.v||"");if(tn){p.tema=+tn[1];saveLib();renderLib()}}
+  if(a==="unlink"){p.tema=null;saveLib();renderLib()}
+});
+// La otra ventana ha cambiado la libreta: se recarga sin pisar lo que estás escribiendo
+window.addEventListener("storage",e=>{
+  if(e.key!==LIBKEY)return;
+  const editing=document.activeElement&&libEl.contains(document.activeElement)&&/libbody|libtitle/.test(document.activeElement.id);
+  lib=loadLib();if((libOpen()||SOLO)&&!editing)renderLib();
+});
+
+// Copia de seguridad (exportar e importar todo el progreso)
+async function exportBackup(){
+  const json=JSON.stringify({app:"temario-presidencia",v:1,fecha:new Date().toISOString(),datos:st,libreta:lib},null,1);
+  if(API&&API.backupSave){try{const f=await API.backupSave(json);if(f)toast("Copia guardada en "+f)}catch(e){toast("No se pudo guardar: "+e.message)}return}
+  try{await navigator.clipboard.writeText(json);toast("Copia copiada al portapapeles. Pégala en un archivo de texto.")}catch(e){toast("No se pudo copiar.")}
+}
+async function importBackup(){
+  if(!(API&&API.backupOpen))return;
+  let txt;try{txt=await API.backupOpen()}catch(e){toast("No se pudo abrir: "+e.message);return}
+  if(!txt)return;
+  let o;try{o=JSON.parse(txt)}catch(e){toast("Ese archivo no es una copia válida.");return}
+  if(!o||o.app!=="temario-presidencia"||!o.datos||typeof o.datos!=="object"){toast("Ese archivo no es una copia de Temario Presidencia.");return}
+  const ov=overlay(`<h2>¿Recuperar esta copia?</h2><p>Copia del ${esc(new Date(o.fecha).toLocaleString("es-ES"))}. Sustituirá tu progreso, notas, tarjetas, marcadores y libreta actuales.</p><div class="row"><button type="button" class="b2" data-u="no">Cancelar</button><button type="button" class="b1" data-u="yes">Recuperar</button></div>`);
+  ov.addEventListener("click",e=>{const b=e.target.closest("[data-u]");if(!b)return;if(b.dataset.u==="yes"){try{localStorage.setItem("temario-pres",JSON.stringify(o.datos));if(o.libreta)localStorage.setItem(LIBKEY,JSON.stringify(o.libreta))}catch(err){}location.reload()}closeOv()});
+}
+
+// Atajos de teclado
+document.addEventListener("keydown",e=>{
+  const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  if(mod&&k==="l"){e.preventDefault();if(SOLO)return;libOpen()?closeLib():openLib()}
+  else if(mod&&k==="d"&&!SOLO){e.preventDefault();addBookmark()}
+  else if(mod&&k==="k"&&!SOLO){e.preventDefault();side.classList.add("open");const q=document.getElementById("q");q.focus();q.select()}
+  else if(e.key==="Escape"&&libOpen()&&!document.getElementById("ov")&&!SOLO)closeLib();
+  else if(cur.v==="repaso"&&sess&&!e.target.closest("textarea,input")){
+    if(e.key===" "&&!sess.shown){e.preventDefault();view.querySelector("[data-sess=show]")?.click()}
+    else if(sess.shown&&/^[1-4]$/.test(e.key))view.querySelector(`[data-rate="${+e.key-1}"]`)?.click();
+  }
+});
+document.getElementById("bmbtn").addEventListener("click",addBookmark);
+document.getElementById("libbtn").addEventListener("click",()=>libOpen()?closeLib():openLib());
+
 let cur={v:"inicio",b:null};
+const VIEWS={"plan-0":vPlan,"indice":vIndex,"ajustes":vAjustes,"marcadores":vMarcadores,"repaso":vRepaso,"estudio":vEstudio};
 function route(){
+  if(SOLO)return;
   const h=(location.hash||"#inicio").slice(1);
   const m=/^tema-(\d+)$/.exec(h);
   cur={v:h,b:m&&byN(+m[1])?byN(+m[1]).b.id:null};
-  view.innerHTML=m?vTema(+m[1]):h==="plan-0"?vPlan():h==="indice"?vIndex():h==="ajustes"?vAjustes():(cur.v="inicio",vHome());
-  drawNav();drawTree();side.classList.remove("open");mainEl.scrollTop=0;
+  if(h!=="repaso"){sess=null}
+  view.innerHTML=m?vTema(+m[1]):VIEWS[h]?VIEWS[h]():(cur.v="inicio",vHome());
+  drawNav();drawTree();side.classList.remove("open");
+  mainEl.scrollTop=pendingY!=null?pendingY:0;pendingY=null;
   if(cur.v==="inicio")drawHemi();else if(ro){ro.disconnect();ro=null}
+  if(libOpen())renderLib();
+  trackLast();
 }
+function rerender(){const y=mainEl.scrollTop;const m=/^tema-(\d+)$/.exec(cur.v);view.innerHTML=m?vTema(+m[1]):VIEWS[cur.v]?VIEWS[cur.v]():vHome();mainEl.scrollTop=y;drawTree();drawNav()}
 window.addEventListener("hashchange",route);
 document.getElementById("q").addEventListener("input",drawTree);
 document.getElementById("menu").addEventListener("click",()=>side.classList.toggle("open"));
 view.addEventListener("click",e=>{
   const seat=e.target.closest(".seat");if(seat){location.hash="tema-"+seat.dataset.n;return}
   const j=e.target.closest("[data-jump]");if(j){e.preventDefault();const el=document.getElementById(j.dataset.jump);if(el)el.scrollIntoView({behavior:"smooth"});return}
-  const b=e.target.closest("[data-st]");if(b){const m=/^tema-(\d+)$/.exec(cur.v);if(m){st.s[m[1]]=+b.dataset.st;save();const y=mainEl.scrollTop;view.innerHTML=vTema(+m[1]);drawTree();mainEl.scrollTop=y}}
+  const go=e.target.closest("[data-go=last]");if(go&&st.last){e.preventDefault();goTo(st.last.h,st.last.y);return}
+  const b=e.target.closest("[data-st]");if(b){const m=/^tema-(\d+)$/.exec(cur.v);if(m){setStatus(+m[1],+b.dataset.st);rerender()}return}
+  const bg=e.target.closest("[data-bm-go]");if(bg){const x=st.bm.find(y=>y.id===bg.dataset.bmGo);if(x)goTo(x.h,x.y);return}
+  const bd=e.target.closest("[data-bm-del]");if(bd){st.bm=st.bm.filter(y=>y.id!==bd.dataset.bmDel);save();rerender();return}
+  const ca=e.target.closest("[data-card-add]");if(ca){const n=+ca.dataset.cardAdd,q=document.getElementById("cq"),a=document.getElementById("ca");if(!q.value.trim()){q.focus();return}(st.cards[n]=st.cards[n]||[]).push({id:uid(),q:q.value.trim(),a:a.value.trim(),due:today(),iv:0,ef:2.5});save();rerender();const nq=document.getElementById("cq");if(nq)nq.focus();return}
+  const cd=e.target.closest("[data-card-del]");if(cd){const [n,id]=cd.dataset.cardDel.split(":");st.cards[n]=(st.cards[n]||[]).filter(c=>c.id!==id);if(!st.cards[n].length)delete st.cards[n];save();rerender();return}
+  const cs=e.target.closest("[data-card-study]");if(cs){sessFilter=+cs.dataset.cardStudy;startSess("due");if(!sess.q.length)startSess("tema");location.hash="repaso";return}
+  const se=e.target.closest("[data-sess]");if(se){const a=se.dataset.sess;
+    if(a==="due"||a==="mix"){startSess(a);rerender()}
+    if(a==="show"){sess.shown=true;rerender()}
+    if(a==="stop"||a==="close"){sess=null;rerender()}
+    if(a==="all"){sessFilter=null;rerender()}
+    return}
+  const rt=e.target.closest("[data-rate]");if(rt&&sess){const [n,id]=sess.q[sess.i],c=findCard(n,id),r=+rt.dataset.rate;if(c){rateCard(c,r);if(r===0){sess.q.push([n,id]);sess.again++}else if(r>=2&&!sess.seen?.[id])sess.ok++}sess.seen=sess.seen||{};sess.seen[id]=1;sess.i++;sess.shown=false;rerender();return}
+  const ro2=e.target.closest("[data-rev-ok]");if(ro2){const n=ro2.dataset.revOk,r=st.rev[n];r.s=Math.min(INT.length-1,r.s+1);r.due=today()+INT[r.s];save();rerender();return}
+  const rh=e.target.closest("[data-rev-hard]");if(rh){const n=rh.dataset.revHard,r=st.rev[n];r.s=Math.max(0,r.s-1);r.due=today()+1;save();rerender();return}
+  const lk=e.target.closest("[data-lib-open]");if(lk){openLib();return}
 });
 view.addEventListener("change",e=>{
+  if(e.target.name==="libmode"){st.cfg.libMode=e.target.value;save();return}
+  if(e.target.id==="libtop2"){st.cfg.libTop=e.target.checked;save();return}
+  if(e.target.id==="pw"||e.target.id==="pb"){const v=Math.min(90,Math.max(1,parseInt(e.target.value,10)||1));e.target.value=v;st.cfg[e.target.id==="pw"?"work":"brk"]=v;save();if(!pomo.on){pomo.left=st.cfg.work*60;drawPomo()}return}
   const c=e.target.closest("[data-ck]");if(!c)return;
   if(c.checked)st.c[c.dataset.ck]=1;else delete st.c[c.dataset.ck];save();
-  const y=mainEl.scrollTop;const m=/^tema-(\d+)$/.exec(cur.v);view.innerHTML=m?vTema(+m[1]):vPlan();mainEl.scrollTop=y;
+  rerender();
 });
-view.addEventListener("input",e=>{const t=e.target.closest("[data-note]");if(t){st.n[t.dataset.note]=t.value;save()}});
-route();
-initUpd();
+view.addEventListener("input",e=>{
+  const t=e.target.closest("[data-note]");if(t){st.n[t.dataset.note]=t.value;save();return}
+  const f=e.target.closest("[data-fey]");if(f){st.fey[f.dataset.fey]=f.value;save()}
+});
+if(SOLO){document.body.classList.add("solo");document.title="Libreta · Temario Presidencia";libEl.classList.add("open");renderLib()}
+else{route();initUpd()}
+
 }
 </script>
 </body>

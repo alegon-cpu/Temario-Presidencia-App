@@ -1,7 +1,7 @@
 {
   "name": "temario-presidencia",
   "productName": "Temario Presidencia",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Temario y plan de formación para entender cómo gobernar España",
   "main": "main.js",
   "author": "alegon-cpu",

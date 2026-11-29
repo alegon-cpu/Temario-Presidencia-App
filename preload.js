@@ -7,5 +7,9 @@ contextBridge.exposeInMainWorld('api', {
   updatePrepare: u => call('update:prepare', u),
   updateInstall: u => call('update:install', u),
   updatePage: () => call('update:page'),
+  openLib: top => call('lib:open', top),
+  libTop: top => call('lib:top', top),
+  backupSave: json => call('backup:save', json),
+  backupOpen: () => call('backup:open'),
   onUpdateProgress: cb => ipcRenderer.on('update:progress', (e, d) => cb(d))
 });
