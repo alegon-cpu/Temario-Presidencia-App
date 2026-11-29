@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temario Presidencia</title>
+<style>
+@font-face{font-family:Sora;font-weight:600;font-display:swap;src:url(fonts/sora-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Sora;font-weight:700;font-display:swap;src:url(fonts/sora-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+
+/* VOICE everyday study app: calm, orderly, encouraging
+   IDEA the Congreso hemicycle: every tema is a seat you earn by studying
+   PICTURE a semicircle of 115 seats coloured by bloque, filling in as temas are studied
+   COLOUR white ground, deep crimson sidebar, one hue per bloque, saffron for what's next
+   TYPE Sora 700 for titles + Inter for text
+   LAYOUT sidebar + main on laptop; top bar with menu and stacked content on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141113);--ink:light-dark(#1c1416,#f1ecee);--soft:light-dark(#6b5f63,#b3a8ac);--line:light-dark(#e8e1e3,#2e2629);--panel:light-dark(#faf7f8,#1c181a);--side:light-dark(#7d1020,#33090f);--sideink:#fff;--acc:#f2b705;--crim:#a3172d}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,44px);text-wrap:balance}
+h2{font-size:24px;margin-top:8px}
+h3{font-size:18px}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);height:100%}
+.side{background:var(--side);color:var(--sideink);overflow-y:auto;padding:22px 16px 40px}
+.brand{font-family:Sora,sans-serif;font-weight:700;font-size:20px;line-height:1.15;padding:0 8px 14px}
+.brand small{display:block;font:500 13px Inter,sans-serif;opacity:.75;margin-top:4px}
+.search{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;margin-bottom:12px}
+.search::placeholder{color:rgba(255,255,255,.7)}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:9px;text-decoration:none;font-weight:600;min-height:44px}
+.nav a:hover{background:rgba(255,255,255,.1)}
+.nav a.on{background:#fff;color:var(--side)}
+.side details{margin-top:4px}
+.side summary{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-weight:600;font-size:15px;list-style:none;min-height:44px}
+.side summary::-webkit-details-marker{display:none}
+.side summary:hover{background:rgba(255,255,255,.08)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.85)}
+.side .tl a{display:flex;gap:8px;padding:6px 10px 6px 32px;font-size:14px;text-decoration:none;border-radius:7px;opacity:.92;line-height:1.35}
+.side .tl a:hover{background:rgba(255,255,255,.08)}
+.side .tl a.on{background:#fff;color:var(--side);opacity:1}
+.side .tl b{font-weight:600;min-width:2.2em;flex:none}
+.sep{height:1px;background:rgba(255,255,255,.2);margin:14px 8px}
+.top{display:none}
+main{overflow-y:auto;height:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(22px,3.5vw,48px) max(4vw,16px) 80px}
+.lead{font-size:17px;color:var(--soft);max-width:68ch;margin:12px 0 0}
+.home{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;margin-top:24px;align-items:start}
+.fig{position:relative;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.seat{cursor:pointer;transition:transform .15s}
+.seat:hover{stroke:var(--ink);stroke-width:2}
+.legend{display:grid;gap:10px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-decoration:none;padding:6px 0;border-bottom:1px solid var(--line)}
+.lrow span{font-weight:600;font-size:15px}
+.lrow em{font-style:normal;color:var(--soft);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.next{margin-top:28px;border-radius:16px;padding:22px;background:var(--acc);color:#2a1a00;display:grid;gap:6px;text-decoration:none}
+.next small{font-weight:600;font-size:14px}
+.next strong{font-family:Sora,sans-serif;font-size:22px;line-height:1.15}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel);text-decoration:none;display:grid;gap:6px}
+.card:hover{border-color:var(--crim)}
+.card strong{font-family:Sora,sans-serif;font-size:18px}
+.card span{color:var(--soft);font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+.links a{padding:7px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
+.links a:hover{border-color:var(--crim)}
+section{padding-top:30px}
+section>p{max-width:70ch}
+ul.plain{padding-left:20px;margin:10px 0}
+ul.plain li{margin:5px 0}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.ph{border-radius:14px;padding:18px;border:1px solid var(--line);position:relative;display:grid;gap:8px;align-content:start}
+.ph:first-child{border:2px solid var(--crim);background:color-mix(in srgb,var(--crim) 8%,var(--bg))}
+.ph h3{font-size:17px}
+.ph p{margin:0;font-size:14.5px}
+.ph .m{color:var(--soft);font-size:14px}
+.ph:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;border:6px solid transparent;border-left-color:var(--soft)}
+.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:18px;margin-top:16px}
+.grp{border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;background:var(--panel)}
+.grp h3{display:flex;justify-content:space-between;gap:10px;font-size:16px;margin-bottom:8px}
+.grp h3 em{font:500 14px Inter,sans-serif;font-style:normal;color:var(--soft);white-space:nowrap}
+label.it{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px;cursor:pointer;line-height:1.4}
+label.it input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--crim)}
+label.it input:checked+span{color:var(--soft);text-decoration:line-through}
+.prog{display:flex;align-items:center;gap:14px;margin-top:12px;font-weight:600}
+.prog .bar{flex:1;height:10px;grid-column:auto}
+.head{border-radius:18px;padding:clamp(20px,3vw,34px);color:#fff;display:grid;gap:10px}
+.head .k{font-weight:600;font-size:14px;opacity:.9}
+.head p{margin:0;font-size:17px;max-width:62ch;opacity:.95}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.status button{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-weight:600}
+.status button.on{background:#fff;color:#1c1416;border-color:#fff}
+.note{margin-top:20px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--acc) 22%,var(--bg));font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:8px;align-items:start}
+ol.st{margin:8px 0 14px;padding-left:28px}
+ol.st li{margin:4px 0;font-size:15px}
+.gl{font-weight:600;margin-top:16px;font-size:15px}
+textarea{width:100%;min-height:150px;font:16px/1.5 Inter,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);margin-top:10px;resize:vertical}
+textarea:focus,input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-size:14px}
+.chips a.on{border-color:var(--ink);font-weight:600}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:36px;flex-wrap:wrap}
+.pn a{padding:12px 18px;border-radius:12px;border:1px solid var(--line);text-decoration:none;font-weight:600;max-width:48%}
+.blk{margin-top:30px}
+.blk h2{display:flex;align-items:center;gap:12px}
+.blk h2 i{width:16px;height:16px;border-radius:50%;flex:none}
+.tl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(19em,1fr));gap:10px;margin-top:12px}
+.ti{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;align-items:start}
+.ti:hover{border-color:var(--ink)}
+.ti b{font-family:Sora,sans-serif;font-size:15px;grid-row:span 2;min-width:2.2em}
+.ti strong{font-size:15px}
+.ti span{font-size:14px;color:var(--soft);line-height:1.4}
+.sg{font-weight:600;color:var(--soft);font-size:14px;margin:16px 0 -2px}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.p1{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.p2{background:color-mix(in srgb,#2a8a5a 30%,transparent)}
+.ts{font-size:14px;color:var(--soft);margin-top:4px}
+.updbar{margin:16px 8px 0;padding:12px;border-radius:10px;background:rgba(255,255,255,.12);font-size:14px;display:grid;gap:8px}
+.updbar[hidden]{display:none}
+.updbar button,.btn{min-height:40px;padding:8px 14px;border-radius:10px;border:0;background:#fff;color:var(--side);font-weight:600}
+.mini{height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+.mini i{display:block;height:100%;width:0;background:var(--acc)}
+.ov{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,#1c1416 55%,transparent);display:grid;place-items:center;padding:16px}
+.box{background:var(--bg);color:var(--ink);border-radius:20px;padding:clamp(22px,4vw,38px);width:min(560px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.box .k{font-weight:600;color:var(--crim);font-size:15px}
+.box .notes{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;max-height:240px;overflow:auto}
+.box .big{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.box .big i{display:block;height:100%;width:0;background:var(--crim)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:4px}
+.b1,.b2,.b3{min-height:46px;padding:10px 18px;border-radius:12px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.b1{background:var(--crim);border-color:var(--crim);color:#fff}
+.b3{border:0;background:none;color:var(--soft);margin-right:auto;padding-inline:4px}
+button:disabled{opacity:.55;cursor:default}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;max-width:90vw}
+.sw{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.sw input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--crim)}
+.nov{border-left:3px solid var(--crim);padding:4px 0 4px 16px;margin-top:18px}
+.nov h3 span{font:500 14px Inter,sans-serif;color:var(--soft);margin-left:8px}
+@media(max-width:1000px){.home,.two{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.ph::after{display:none}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--side);color:#fff;padding:10px 16px}.top b{font-family:Sora,sans-serif}.top button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600}.side{display:none;position:fixed;inset:64px 0 0 0;z-index:9}.side.open{display:block}}
+@media(max-width:600px){.phases{grid-template-columns:minmax(0,1fr)}.fig{min-height:250px}table{font-size:13px}th,td{padding:7px 5px}.pn a{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.seat{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><b>Temario Presidencia</b><button id="menu" type="button">Menú</button></div>
+  <aside class="side" id="side">
+    <div class="brand">Temario Presidencia<small>Tu formación para gobernar</small></div>
+    <input class="search" id="q" type="search" placeholder="Buscar un tema…" aria-label="Buscar un tema">
+    <nav class="nav" id="nav"></nav>
+    <div class="sep"></div>
+    <div id="tree"></div>
+    <div class="updbar" id="updbar" hidden></div>
+  </aside>
+  <main id="main"><div class="wrap" id="view"></div></main>
+</div>
+<script>
+{
+const B=[
+{id:"0",k:"Tema 0",name:"La vida adulta desde cero",c:"#7a6f66",t:[[0,"La vida adulta desde cero","Impuestos, trabajo, nóminas, dinero, vivienda, papeleo y derechos: lo básico para manejarse en el día a día, sin dar nada por sabido."]]},
+{id:"I",k:"Bloque I",name:"El Estado y las instituciones",c:"#a3172d",t:[
+[1,"Política, poder y democracia","Qué es el Estado, de dónde sale su legitimidad y qué tipos de democracia existen."],
+[2,"La Constitución de 1978","Estructura, valores superiores, cómo se interpreta y cómo se reforma."],
+[3,"Derechos y libertades","Derechos fundamentales, cómo se protegen y sus límites."],
+[4,"Religión, laicidad y relación Iglesia-Estado","Libertad religiosa, acuerdos con la Santa Sede, financiación, religión en la escuela y otras confesiones."],
+[5,"La Corona","Funciones del Rey en una monarquía parlamentaria y el refrendo."],
+[6,"Las Cortes Generales","Congreso y Senado, grupos parlamentarios y cómo nace una ley."],
+[7,"El Gobierno","Investidura, moción de censura, Consejo de Ministros y relación con las Cortes."],
+[8,"Justicia y Tribunal Constitucional","Organización judicial, CGPJ, Fiscalía y control de constitucionalidad."],
+[9,"Comunidades autónomas","Estatutos, reparto de competencias y financiación autonómica."],
+[10,"Regímenes especiales","Concierto vasco, convenio navarro, régimen canario y las ciudades de Ceuta y Melilla."],
+[11,"Lenguas, identidades y modelo territorial","Lenguas cooficiales, nacionalismos, federalismo, independentismo y recentralización."],
+[12,"Administración local","Ayuntamientos, diputaciones y qué servicios gestionan."],
+[13,"Elecciones y partidos","Sistema electoral, ley D'Hondt, financiación y vida interna de los partidos."],
+[14,"Participación ciudadana","Iniciativa legislativa popular, referéndum, consultas y presupuestos participativos."],
+[15,"Control y transparencia","Tribunal de Cuentas, Defensor del Pueblo, AIReF y Ley de Transparencia."]]},
+{id:"II",k:"Bloque II",name:"Economía",c:"#d9480f",t:[
+[16,"Cómo piensa un economista","Escasez, incentivos, coste de oportunidad y decisiones en el margen.","Fundamentos"],
+[17,"Mercados, precios y competencia","Oferta y demanda, monopolios, regulación y la CNMC.","Fundamentos"],
+[18,"Fallos de mercado","Externalidades, bienes públicos, información asimétrica y cuándo interviene el Estado.","Fundamentos"],
+[19,"Escuelas de pensamiento económico","Smith, Marx, Keynes, Hayek, Friedman y las corrientes actuales.","Fundamentos"],
+[20,"PIB, crecimiento y ciclo económico","Cómo se mide la economía y por qué hay recesiones.","Macroeconomía"],
+[21,"Inflación","Causas, cómo se mide (IPC) y quién gana y pierde con ella.","Macroeconomía"],
+[22,"Empleo y paro","Tipos de desempleo, por qué España tiene tanto paro estructural y temporalidad.","Macroeconomía"],
+[23,"Dinero, bancos y sistema financiero","Cómo se crea el dinero, la banca, la bolsa y la supervisión.","Macroeconomía"],
+[24,"Política monetaria y BCE","Tipos de interés, compra de deuda y por qué España no controla su moneda.","Macroeconomía"],
+[25,"Productividad y crecimiento a largo plazo","Capital, tecnología, educación e instituciones como motor de los salarios.","Macroeconomía"],
+[26,"Comercio internacional y globalización","Ventajas del comercio, aranceles, cadenas de suministro y balanza de pagos.","Macroeconomía"],
+[27,"Crisis económicas","La crisis de 2008, la crisis del euro, la COVID y la inflación de 2022: qué se hizo y qué se aprendió.","Macroeconomía"],
+[28,"Gasto público","En qué gasta el Estado, cuánto y cómo se compara con Europa.","Economía pública y economía española"],
+[29,"Sistema tributario","IRPF, IVA, Sociedades, cotizaciones e impuestos autonómicos.","Economía pública y economía española"],
+[30,"Fiscalidad internacional","Multinacionales, paraísos fiscales, impuesto mínimo global y competencia fiscal.","Economía pública y economía española"],
+[31,"Economía sumergida y fraude fiscal","Cuánto se escapa, por qué y cómo lo persigue la Agencia Tributaria.","Economía pública y economía española"],
+[32,"Presupuestos Generales del Estado","Cómo se elaboran, aprueban, prorrogan y ejecutan.","Economía pública y economía española"],
+[33,"Déficit y deuda pública","Sostenibilidad, prima de riesgo y reglas fiscales europeas.","Economía pública y economía española"],
+[34,"Pensiones y Seguridad Social","Sistema de reparto, reformas y el reto del envejecimiento.","Economía pública y economía española"],
+[35,"Desigualdad, pobreza y redistribución","Cómo se miden, el Ingreso Mínimo Vital y el efecto de impuestos y prestaciones.","Economía pública y economía española"],
+[36,"Empresas públicas y privatizaciones","SEPI, participaciones del Estado y colaboración público-privada.","Economía pública y economía española"],
+[37,"La economía española","Sectores, tejido de pymes, diferencias entre territorios, fortalezas y debilidades.","Economía pública y economía española"]]},
+{id:"III",k:"Bloque III",name:"Historia",c:"#8c5a2b",t:[
+[38,"España en el siglo XIX","Liberalismo, guerras carlistas, pérdida del imperio y Restauración."],
+[39,"De la Restauración a la Segunda República","Crisis del sistema, dictadura de Primo de Rivera y reformas republicanas."],
+[40,"Guerra Civil y franquismo","Causas, desarrollo, represión, autarquía y desarrollismo."],
+[41,"La Transición","De la dictadura a la democracia: pactos, Constitución y 23-F."],
+[42,"España democrática","Gobiernos desde 1977, entrada en Europa, ETA, crisis y nuevos partidos."],
+[43,"Memoria democrática","Leyes de memoria, víctimas, símbolos y los debates sobre cómo recordar el pasado."],
+[44,"Historia económica de España","Industrialización tardía, autarquía, desarrollismo, reconversión industrial, euro y burbuja inmobiliaria."],
+[45,"Europa y el mundo en el siglo XX","Guerras mundiales, Guerra Fría, descolonización y caída del Muro."]]},
+{id:"IV",k:"Bloque IV",name:"Unión Europea y relaciones internacionales",c:"#1c5fd1",t:[
+[46,"Historia e instituciones de la UE","De la CECA a hoy; Comisión, Consejo, Parlamento y Tribunal de Justicia."],
+[47,"Qué hace la UE","Mercado único, PAC, fondos europeos y qué decide Bruselas y qué decide España."],
+[48,"El euro y la gobernanza económica","Unión monetaria, reglas fiscales y mecanismos de rescate."],
+[49,"Orden internacional","ONU, derecho internacional, derechos humanos y organismos económicos (FMI, OMC)."],
+[50,"Defensa y seguridad","OTAN, Fuerzas Armadas, gasto en defensa y amenazas actuales."],
+[51,"Política exterior de España","Magreb, EE. UU., China, el Mediterráneo y Gibraltar."],
+[52,"Iberoamérica y el español en el mundo","Relación con Latinoamérica, Instituto Cervantes y diplomacia cultural."],
+[53,"Cooperación al desarrollo y ayuda humanitaria","AECID, compromisos de ayuda y respuesta a catástrofes en otros países."],
+[54,"Geopolítica actual","Grandes potencias, conflictos abiertos y materias primas estratégicas."]]},
+{id:"V",k:"Bloque V",name:"Políticas sectoriales",c:"#2a8a5a",t:[
+[55,"Sanidad","Sistema Nacional de Salud, atención primaria, listas de espera y farmacia.","Salud"],
+[56,"Salud pública y pandemias","Vigilancia epidemiológica, vacunación, prevención y preparación ante emergencias sanitarias.","Salud"],
+[57,"Salud mental","Recursos, suicidio, salud mental juvenil y atención psicológica pública.","Salud"],
+[58,"Adicciones","Drogas, alcohol, tabaco, juego y pantallas: prevención y tratamiento.","Salud"],
+[59,"Educación","Etapas, leyes educativas, abandono escolar, FP y profesorado.","Educación y etapas de la vida"],
+[60,"Universidad, ciencia e I+D","Financiación, investigación, fuga de talento e innovación.","Educación y etapas de la vida"],
+[61,"Infancia y protección de menores","Pobreza infantil, acogimiento, protección en internet y derechos del niño.","Educación y etapas de la vida"],
+[62,"Juventud y emancipación","Paro juvenil, acceso a la vivienda, salarios y edad de emancipación.","Educación y etapas de la vida"],
+[63,"Personas mayores","Envejecimiento activo, soledad no deseada y residencias.","Educación y etapas de la vida"],
+[64,"Servicios sociales, dependencia y discapacidad","Ley de Dependencia, cuidados, familia y accesibilidad.","Educación y etapas de la vida"],
+[65,"Demografía","Natalidad, conciliación, despoblación y reto demográfico.","Sociedad"],
+[66,"Igualdad","Brecha de género, violencia de género, LGTBI y no discriminación.","Sociedad"],
+[67,"Inmigración y asilo","Flujos, integración, mercado laboral, fronteras y política europea.","Sociedad"],
+[68,"Vivienda y urbanismo","Precios, alquiler, vivienda pública, suelo y okupación.","Sociedad"],
+[69,"Trabajo y diálogo social","Reforma laboral, salario mínimo, sindicatos, patronal y negociación colectiva.","Sociedad"],
+[70,"Consumo","Derechos del consumidor, precios de la cesta de la compra, publicidad y reclamaciones.","Sociedad"],
+[71,"Energía","Mercado eléctrico, renovables, nuclear, gas y dependencia exterior.","Territorio, recursos y economía real"],
+[72,"Medio ambiente y cambio climático","Emisiones, compromisos climáticos, biodiversidad, incendios y transición justa.","Territorio, recursos y economía real"],
+[73,"Agua","Sequía, trasvases, regadío, inundaciones y gestión de cuencas.","Territorio, recursos y economía real"],
+[74,"Agricultura, pesca y mundo rural","PAC, precios agrarios, pesca y despoblación.","Territorio, recursos y economía real"],
+[75,"Industria y empresa","Pymes, autónomos, emprendimiento, industria estratégica y burocracia.","Territorio, recursos y economía real"],
+[76,"Transporte e infraestructuras","Tren, carreteras, puertos, aeropuertos y movilidad urbana.","Territorio, recursos y economía real"],
+[77,"Seguridad vial y tráfico","Siniestralidad, DGT, carnet por puntos y movilidad sostenible.","Territorio, recursos y economía real"],
+[78,"Telecomunicaciones y espacio","Redes 5G y fibra, cobertura rural, satélites y la Agencia Espacial Española.","Territorio, recursos y economía real"],
+[79,"Turismo, cultura y deporte","Peso del turismo, sus problemas, industria cultural y deporte.","Territorio, recursos y economía real"],
+[80,"Seguridad e interior","Policía, Guardia Civil, delincuencia, terrorismo y protección civil.","Seguridad, justicia y convivencia"],
+[81,"Justicia como servicio público","Lentitud judicial, medios, prisiones y reformas.","Seguridad, justicia y convivencia"],
+[82,"Bienestar animal","Ley de bienestar animal, animales de compañía, ganadería y debates sobre tauromaquia y caza.","Seguridad, justicia y convivencia"]]},
+{id:"VI",k:"Bloque VI",name:"Tecnología y mundo digital",c:"#6b4fd8",t:[
+[83,"Transformación digital del Estado","Administración electrónica, datos públicos y brecha digital."],
+[84,"Inteligencia artificial","Cómo funciona, impacto en el empleo, riesgos y Reglamento europeo de IA."],
+[85,"Ciberseguridad y protección de datos","Amenazas, CCN e INCIBE, RGPD y privacidad."],
+[86,"Medios, redes y desinformación","Ecosistema mediático, algoritmos, bulos y libertad de expresión."],
+[87,"Soberanía tecnológica","Semiconductores, nube, dependencia de grandes tecnológicas e industria digital europea."],
+[88,"Tecnologías emergentes","Biotecnología, computación cuántica, robótica y cómo regular lo que aún no existe."]]},
+{id:"VII",k:"Bloque VII",name:"Gobernar y gestionar",c:"#c2185b",t:[
+[89,"Cómo funciona un gobierno por dentro","Ministerios, altos cargos, gabinete y Moncloa."],
+[90,"Función pública","Funcionarios, oposiciones, empleo público y cómo modernizar la Administración."],
+[91,"Coordinación territorial","Conferencia de Presidentes, conferencias sectoriales y relación con ayuntamientos."],
+[92,"Diseño y evaluación de políticas públicas","Del problema a la ley: opciones, costes, implantación y evaluación."],
+[93,"Contratación pública y corrupción","Cómo se gasta el dinero público, riesgos y mecanismos de prevención."],
+[94,"Grupos de presión","Lobbies, patronales, sindicatos, ONG: cómo influyen y cómo regularlo."],
+[95,"Seguridad nacional e inteligencia","Departamento de Seguridad Nacional, CNI y secretos oficiales."],
+[96,"Gestión de crisis","Pandemias, catástrofes, apagones y crisis diplomáticas: cómo se coordina la respuesta."],
+[97,"Prospectiva y largo plazo","Planificar a 10–30 años, escenarios de futuro y España 2050."],
+[98,"Liderazgo y equipos","Elegir colaboradores, delegar y tomar decisiones con información incompleta."],
+[99,"Negociación y coaliciones","Pactos de gobierno, mayorías parlamentarias y acuerdos con otros partidos."],
+[100,"Comunicación política","Discurso, debate, entrevistas, campañas y comunicación de crisis."]]},
+{id:"VIII",k:"Bloque VIII",name:"Ideas y pensamiento",c:"#0f8a8a",t:[
+[101,"Ideologías políticas","Liberalismo, conservadurismo, socialismo, socialdemocracia, ecologismo, nacionalismo y populismo."],
+[102,"Filosofía política","De Platón y Aristóteles a Hobbes, Locke, Rousseau, Mill y Rawls."],
+[103,"Ética pública","Conflicto de intereses, rendición de cuentas y dilemas morales de gobernar."],
+[104,"Sociología de España","Clases sociales, valores, religiosidad, cambio social y barómetros del CIS."],
+[105,"Psicología política y persuasión","Cómo se forman las opiniones, emociones en política y polarización."],
+[106,"Estadística para entender la realidad","Medias, tasas, encuestas, gráficos y fuentes oficiales."],
+[107,"Pensamiento crítico","Sesgos cognitivos, falacias, causalidad y cómo detectar manipulación."],
+[108,"Opinión pública y comportamiento electoral","Por qué vota la gente lo que vota y cómo funcionan las encuestas."]]},
+{id:"IX",k:"Bloque IX",name:"Conocer España",c:"#d89b00",t:[
+[109,"Geografía de España","Relieve, clima, ríos, distribución de la población y ciudades."],
+[110,"Noroeste","Galicia, Asturias y Cantabria."],
+[111,"Noreste","País Vasco, Navarra, La Rioja, Aragón y Cataluña."],
+[112,"Mediterráneo","Comunitat Valenciana, Región de Murcia e Illes Balears."],
+[113,"Interior","Comunidad de Madrid, Castilla y León, Castilla-La Mancha y Extremadura."],
+[114,"Sur e islas","Andalucía, Canarias, Ceuta y Melilla."]]}
+];
+const T=[];B.forEach(b=>b.t.forEach(x=>T.push({n:x[0],t:x[1],d:x[2],g:x[3]||"",b})));
+const byN=n=>T.find(x=>x.n===n);
+
+const A0=[
+["Impuestos desde cero",[["0.1","Qué es un impuesto y para qué sirve","Por qué pagamos, qué se paga con ellos y la diferencia entre impuesto, tasa y cotización."],["0.2","Impuestos directos e indirectos","Los que pagas según lo que ganas o tienes frente a los que pagas al consumir."],["0.3","El IVA","Qué es, los tipos (general, reducido y superreducido), quién lo cobra, quién lo paga de verdad y por qué aparece en los tiques."],["0.4","El IRPF","Qué es, cómo funcionan los tramos, por qué subir de tramo no te hace cobrar menos y qué son las retenciones."],["0.5","La declaración de la renta","Cuándo estás obligado, el borrador, Renta WEB, deducciones y por qué unas veces sale a pagar y otras a devolver."],["0.6","Otros impuestos de tu vida","IBI, impuesto de circulación, impuestos especiales (gasolina, alcohol, tabaco, luz), transmisiones, plusvalía y sucesiones."],["0.7","Quién cobra cada impuesto","Estado, comunidad autónoma o ayuntamiento, y qué es la Agencia Tributaria."]]],
+["Trabajo",[["0.8","Buscar trabajo","Currículum, carta de presentación, entrevistas, portales de empleo y la oficina pública de empleo."],["0.9","Contratos de trabajo","Indefinido, fijo discontinuo, temporal y formativo; periodo de prueba, jornada y qué revisar antes de firmar."],["0.10","El convenio colectivo","Qué es, cómo encontrar el tuyo y por qué fija tu salario mínimo, horario y vacaciones."],["0.11","La nómina","Salario bruto y neto, retención de IRPF, cotizaciones, pagas extra y cómo leerla línea a línea."],["0.12","Tus derechos laborales","Salario mínimo, vacaciones, horas extra, descansos, permisos, bajas médicas y qué hacer si no se cumplen."],["0.13","Despido y finiquito","Tipos de despido, indemnización, finiquito y cómo reclamar."],["0.14","La Seguridad Social","Número de afiliación, darse de alta, vida laboral y qué te cubre por cotizar."],["0.15","El paro","Prestación y subsidio, requisitos, cuánto se cobra, cuánto dura y cómo pedirlo."],["0.16","Trabajar como autónomo","Alta, cuota, facturas, IVA e IRPF trimestrales y diferencias con ser asalariado."],["0.17","Prácticas, becas y primer empleo","Becas de estudio, prácticas en empresa, Garantía Juvenil y trabajos compatibles con estudiar."]]],
+["Dinero personal",[["0.18","El banco","Cuenta corriente, IBAN, tarjeta de débito y de crédito, comisiones, transferencias y Bizum."],["0.19","Presupuesto y ahorro","Cómo repartir lo que ganas, gastos fijos y variables, y fondo de emergencia."],["0.20","Préstamos y deudas","Interés, TAE, pagar a plazos, tarjetas revolving, ficheros de morosos y cómo evitar endeudarse."],["0.21","Ahorro e inversión básica","Interés compuesto, inflación, depósitos, fondos, riesgo y rentabilidad, y cómo detectar estafas."],["0.22","Las pensiones","Cómo funciona la jubilación, a qué edad, años cotizados, cómo se calcula, no contributivas y planes privados."],["0.23","Seguros","Coche, hogar, salud y vida; qué son la prima y la franquicia, y cuáles son obligatorios."]]],
+["Vivienda",[["0.24","Alquilar un piso","Contrato, fianza, duración legal, quién paga qué, derechos del inquilino y estafas habituales."],["0.25","Compartir piso","Acuerdos entre compañeros, reparto de gastos y quién figura en el contrato."],["0.26","Comprar una vivienda","Hipoteca, entrada, gastos de compra, Euríbor y tipo fijo o variable."],["0.27","Facturas de casa","Luz (tarifa regulada o libre), agua, gas e internet; cómo leer una factura y ahorrar."]]],
+["Papeleo y Administración",[["0.28","Documentos personales","DNI, pasaporte, certificado digital, Cl@ve y carné de conducir."],["0.29","Empadronarse y hacer trámites","Padrón, cita previa, sedes electrónicas y cómo no perderse en la Administración."],["0.30","Sanidad en la práctica","Tarjeta sanitaria, médico de cabecera, urgencias, recetas y qué cubre la sanidad pública."],["0.31","Votar","Censo electoral, cómo y dónde votar, voto por correo y qué pasa si te toca mesa electoral."],["0.32","Ayudas para jóvenes","Ayudas al alquiler, a la cultura y al transporte, carné joven y dónde informarse."],["0.33","Coche y movilidad","Carné, ITV, seguro obligatorio, impuesto de circulación, multas y cómo recurrirlas."]]],
+["Derechos y protección",[["0.34","Consumidor","Garantías, devoluciones, permanencias, compras por internet, hojas de reclamaciones y a quién acudir."],["0.35","Ley y justicia en la práctica","Derechos ante la policía, abogado de oficio, justicia gratuita, denuncias, testamento y herencias."],["0.36","Seguridad digital y estafas","Phishing, contraseñas, privacidad, estafas por SMS o redes y qué hacer si te ocurre."]]]
+];
+
+const COMMON=[
+["Antes de empezar",["Título, bloque y número del tema","Tiempo estimado de estudio y nivel de dificultad","Objetivos: qué sabrás explicar al terminar","Por qué le importa a un presidente del Gobierno","Temas previos recomendados"]],
+["Explicación",["Explicación desde cero, sin dar nada por sabido","Conceptos clave definidos con palabras sencillas","Un ejemplo cotidiano para cada concepto difícil","Esquema o diagrama que resuma cómo encaja todo","Breve historia del tema en España"]],
+["España hoy",["Situación actual con datos, fecha y fuente","Cifras clave para recordar (máximo 5 o 6)","Comparación con otros países de la UE","Marco legal: Constitución y leyes principales","Quién tiene la competencia: Estado, CCAA, ayuntamientos o UE","Cuánto dinero público mueve y de qué presupuesto sale","Actores implicados"]],
+["Debate",["Principales problemas y retos abiertos","Posturas de cada corriente política, con sus mejores argumentos","Qué dice la evidencia sobre cada postura","Dilemas y renuncias de cada opción","Mitos y errores frecuentes"]],
+["Decidir",["Opciones de política, con coste y efectos esperados","Casos reales que funcionaron y que fracasaron","Caso práctico «Si fueras presidente»","Qué preguntarías a tus ministros y expertos"]],
+["Cierre",["Conexiones con otros temas","Resumen en 5 puntos","Glosario del tema","Preguntas de autoevaluación","Checklist «lo sé explicar»","Recursos para profundizar","Fuentes de datos para mantenerlo al día","Fecha de la última actualización"]]
+];
+const SPEC={
+"0":["Ejemplos con cifras reales de una persona joven (una nómina, un contrato, una factura)","Documentos reales explicados línea a línea","Pasos concretos para hacer cada trámite","Errores típicos y cómo evitarlos","Dónde pedir ayuda: webs oficiales y teléfonos de información"],
+"I":["Artículos de la Constitución explicados en lenguaje sencillo","Diagramas de los procedimientos (ley, investidura, moción de censura)","Plazos y mayorías necesarias","Sentencias importantes del Tribunal Constitucional","Precedentes reales en España","Comparación con EE. UU., Francia y Alemania","Propuestas de reforma que se debaten"],
+"II":["Matemáticas mínimas: porcentajes, tasas, índices, interés compuesto","Gráficos explicados paso a paso","Series históricas de España en gráfico","Cómo leer el indicador oficial (INE, Banco de España, Eurostat)","Ejercicios numéricos resueltos","Qué dice cada escuela económica sobre el tema","Efectos a corto y a largo plazo","Quién gana y quién pierde con cada medida","Efectos secundarios no buscados","Relación con la UE y el BCE","Noticia económica real comentada","Mini simulación cuando ayude","Vocabulario de economistas y medios"],
+"III":["Cronología visual con fechas clave","Personajes principales y su papel","Causas y consecuencias","Mapas cuando haga falta","Distintas interpretaciones de los historiadores","Qué huella deja hoy","Lecciones para quien gobierna"],
+"IV":["Mapas de alianzas, conflictos y organismos","Tratados clave y qué dicen","Posición de España y sus aliados habituales","Cómo se toma una decisión europea, paso a paso","Peso de España: votos, escaños, contribución y fondos","Escenarios de futuro y riesgos"],
+"V":["Indicadores de resultados del sector","Diferencias entre comunidades autónomas","Presupuesto del sector y su evolución","Buenas prácticas de otros países","La voz de los afectados","Leyes recientes del sector y su efecto","Retos para los próximos 10 a 20 años"],
+"VI":["Explicación técnica sencilla","Oportunidades y riesgos para el país","Regulación europea y española","Casos reales de ataques, fallos o éxitos","Impacto en el empleo y en los derechos"],
+"VII":["Ejercicios prácticos y simulaciones","Plantillas y herramientas","Juego de rol con un caso realista","Testimonios de quienes han gobernado","Errores típicos de los gobiernos"],
+"VIII":["Resumen de cada autor o corriente","Mejores argumentos a favor y en contra","Aplicación a debates actuales","Ejercicios con datos y noticias reales","Lecturas cortas recomendadas"],
+"IX":["Mapa: provincias, ciudades y relieve","Población, PIB por habitante, paro y renta frente a la media","Sectores fuertes y empresas importantes","Lengua, cultura, historia propia e identidad","Partidos que gobiernan y resultados recientes","Problemas y reivindicaciones del territorio","Infraestructuras pendientes y conflictos con el Estado","Qué visitar o a quién escuchar para conocerla"]
+};
+const SENS=[4,11,40,43,66,67,82];
+const RULES=["Lenguaje claro y cercano, frases cortas","Neutralidad: cada postura como la defenderían sus partidarios","Separar siempre hechos de opiniones","Citar la fuente de cada dato","Ejemplos españoles siempre que sea posible","Nada de relleno"];
+
+const KNOW=[
+["El Estado y la Constitución",["He leído la Constitución de 1978 entera","Derechos fundamentales y libertades públicas (Título I)","Papel de la Corona en una monarquía parlamentaria","Cortes Generales: qué hace el Congreso y qué hace el Senado","Cómo se aprueba una ley (ordinaria, orgánica, decreto-ley)","El Gobierno: investidura, moción de censura, cuestión de confianza","El Poder Judicial, el CGPJ y el Tribunal Constitucional","Comunidades autónomas: Estatutos y reparto de competencias","Ayuntamientos y diputaciones: qué gestionan","Sistema electoral: provincias, D'Hondt y por qué premia a los grandes","Partidos políticos: financiación y funcionamiento interno","Instituciones de control: Tribunal de Cuentas, Defensor del Pueblo, AIReF","Cómo se reforma la Constitución"]],
+["Economía",["Oferta, demanda y cómo se forman los precios","PIB, crecimiento y ciclo económico","Inflación: causas y efectos","Desempleo: tipos y causas del paro estructural en España","Los Presupuestos Generales del Estado","Impuestos principales: IRPF, IVA, Sociedades, cotizaciones","Déficit y deuda pública","El Banco Central Europeo y los tipos de interés","Política fiscal frente a política monetaria","Sistema de pensiones: cómo funciona y sus retos","Mercado laboral: contratos, salario mínimo, negociación colectiva","Comercio internacional y aranceles","Productividad: la clave de los salarios","Desigualdad y redistribución: cómo se mide","Más Estado frente a más mercado, con los argumentos de cada lado"]],
+["Historia",["España en el siglo XIX","La Segunda República","La Guerra Civil","El franquismo","La Transición y la Constitución de 1978","Los gobiernos de la democracia","El terrorismo de ETA y su final","La entrada en la Comunidad Europea (1986) y el euro","La crisis de 2008 y sus consecuencias","El conflicto territorial: Cataluña y País Vasco","Siglo XX en Europa: guerras mundiales, Guerra Fría, caída del Muro"]],
+["Unión Europea y mundo",["Instituciones de la UE","Qué decide la UE y qué decide España","Fondos europeos y cómo llegan a España","La ONU y el Consejo de Seguridad","La OTAN y la política de defensa","Relaciones con Marruecos, Latinoamérica, EE. UU. y China","Geopolítica actual: guerras y tensiones principales","Cooperación al desarrollo y diplomacia"]],
+["Políticas públicas por sectores",["Sanidad: el Sistema Nacional de Salud y las listas de espera","Educación: etapas, leyes educativas, FP, universidades","Vivienda: alquiler, precios, vivienda pública","Energía: precio de la luz, renovables, nuclear","Cambio climático: compromisos de España y la UE","Agua y sequía","Agricultura y mundo rural, la «España vaciada»","Inmigración y asilo","Demografía: envejecimiento y natalidad","Seguridad ciudadana, policía y justicia","Dependencia y servicios sociales","Igualdad y violencia de género","Cultura, deporte y turismo","Transporte e infraestructuras","Industria y empresas: pymes, autónomos, emprendimiento"]],
+["Tecnología y mundo digital",["Inteligencia artificial: oportunidades, riesgos y regulación europea","Ciberseguridad nacional","Protección de datos (RGPD)","Administración electrónica y digitalización del Estado","Desinformación y redes sociales","Brecha digital"]],
+["Gestión pública",["Cómo funciona un ministerio por dentro","Contratación pública y cómo evitar la corrupción","Cómo se diseña una política pública","Evaluación de políticas: cómo saber si algo funciona","Transparencia y Ley de Transparencia","Gestión de crisis: pandemias, catástrofes naturales"]],
+["Pensamiento y datos",["Estadística básica: media, mediana, porcentajes, tasas","Correlación no es causalidad","Leer gráficos e informes del INE sin dejarse engañar","Sesgos cognitivos en la toma de decisiones","Detectar falacias en un argumento","Grandes ideas políticas y sus argumentos","Ética pública: conflicto de intereses, rendición de cuentas"]]
+];
+const SKILL=[
+["Comunicación",["Hablar 3 minutos en público sin leer","Participar en un debate formal","Escribir un artículo de opinión claro de 600 palabras","Explicar un tema complejo a alguien que no sabe nada de él","Responder a una pregunta incómoda sin perder la calma","Grabarte hablando y revisar qué mejorar"]],
+["Negociación y trabajo con otros",["Participar en una simulación Model UN o del Parlamento Europeo","Llegar a un acuerdo con alguien que piensa muy distinto","Coordinar un proyecto de principio a fin","Escuchar a fondo a alguien afectado por un problema"]],
+["Gestión y liderazgo",["Organizar un evento o actividad con presupuesto","Asumir un cargo en una asociación, delegación o consejo de la juventud","Gestionar un conflicto dentro de un equipo","Tomar una decisión con información incompleta y revisar cómo salió"]],
+["Conocer la política real",["Asistir a un pleno de tu ayuntamiento","Ver un debate completo en el Congreso","Visitar el Congreso o el Senado","Hablar con un concejal o diputado sobre su trabajo","Informarte en las juventudes de varios partidos antes de elegir","Hacer voluntariado en una ONG o asociación de tu barrio","Seguir una campaña electoral de cerca"]],
+["Formación oficial (más adelante)",["Terminar tus estudios actuales","Valorar un grado a distancia en la UNED","Valorar un máster en políticas o gestión pública","Aprender inglés a nivel C1"]]
+];
+const ROUT=[["Lunes a viernes","Noticias en 2 medios de línea distinta, o un podcast","15–20 min/día"],["Martes","Lección del curso o libro del trimestre","30 min"],["Jueves","Lección del curso o libro del trimestre","30 min"],["Sábado o domingo","Bloque largo: curso, capítulo o debate del Congreso","1 h"],["Domingo","Repaso: 5 líneas de lo aprendido y marcar casillas","10 min"],["1 vez al mes","Actividad práctica: debate, asociación, pleno, charla","2 h"]];
+const PH=[["Año 1 · Las bases","El Estado y la Constitución, economía básica, historia de España","Ve a un pleno de tu ayuntamiento y apúntate a un club de debate","Unas 25 casillas"],["Año 2 · Europa, el mundo y los datos","UE y mundo, el resto de economía, estadística y pensamiento crítico","Una simulación Model UN y voluntariado","Unas 50 casillas en total"],["Año 3 · Las políticas concretas","Sanidad, educación, vivienda, energía, inmigración y tecnología","Un cargo en una asociación o en el consejo de la juventud","Unas 70 casillas en total"],["Año 4 · Gestión y decisión","Gestión pública y repaso de lo que quedó flojo","Coordina un proyecto y sigue una campaña electoral","Checklist completo y elegir formación oficial"]];
+const RES=[["Estado","Constitución española comentada (web del Congreso)","Texto oficial"],["Estado","Canal Parlamento y archivo de vídeo del Congreso","Vídeo"],["Economía","Cursos de introducción a la economía en Coursera, edX o UNED Abierta","Curso gratis"],["Economía","Por qué fracasan los países, de Acemoglu y Robinson","Libro"],["Economía","Informes y datos del INE, Banco de España y AIReF","Datos oficiales"],["Historia","Una historia de la España contemporánea (Juan Pablo Fusi o Santos Juliá)","Libro"],["Historia","Documentales de RTVE Play sobre la Transición","Vídeo"],["UE y mundo","Cursos sobre la Unión Europea en MiriadaX o edX","Curso gratis"],["UE y mundo","Web oficial de la UE, apartado «Instituciones»","Texto oficial"],["Pensamiento","Pensar rápido, pensar despacio, de Daniel Kahneman","Libro"],["Actualidad","Dos periódicos de línea editorial opuesta, cada día","Prensa"],["Actualidad","Podcasts de actualidad política y económica de distintas líneas","Audio"],["Práctica","Ligas de debate universitario, Model UN y consejos de la juventud","Actividad"]];
+
+const st=(()=>{let o={};try{o=JSON.parse(localStorage.getItem("temario-pres")||"{}")||{}}catch(e){}o.s=o.s||{};o.c=o.c||{};o.n=o.n||{};return o})();
+const save=()=>{try{localStorage.setItem("temario-pres",JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sOf=n=>st.s[n]||0;
+const SN=["Pendiente","Estudiando","Dominado"];
+const pill=n=>sOf(n)?`<span class="pill p${sOf(n)}">${SN[sOf(n)]}</span>`:"";
+const lbl=n=>n===0?"Tema 0":"Tema "+n;
+
+const view=document.getElementById("view"),mainEl=document.getElementById("main"),nav=document.getElementById("nav"),tree=document.getElementById("tree"),side=document.getElementById("side");
+let ro=null;
+
+function drawTree(){
+  const q=(document.getElementById("q").value||"").toLowerCase().trim();
+  tree.innerHTML=B.map(b=>{
+    const items=b.t.filter(x=>!q||(x[1]+" "+x[2]+" "+x[0]).toLowerCase().includes(q));
+    if(!items.length)return"";
+    const open=q||cur.b===b.id?" open":"";
+    return `<details${open}><summary><span class="dot" style="background:${b.c}"></span>${b.id==="0"?"Tema 0":b.k}: ${esc(b.name)}</summary><div class="tl">${items.map(x=>`<a href="#tema-${x[0]}" class="${cur.v==="tema-"+x[0]?"on":""}"><b>${x[0]}</b><span>${esc(x[1])}</span></a>`).join("")}</div></details>`;
+  }).join("");
+}
+function drawNav(){
+  nav.innerHTML=[["inicio","Inicio"],["plan-0","Plan 0"],["indice","Índice del temario"],["ajustes","Ajustes y novedades"]].map(([h,t])=>`<a href="#${h}" class="${cur.v===h?"on":""}">${t}</a>`).join("");
+}
+
+function vHome(){
+  const done=T.filter(x=>sOf(x.n)===2).length,doing=T.filter(x=>sOf(x.n)===1).length;
+  const nx=T.find(x=>sOf(x.n)<2);
+  return `<h1>Tu hemiciclo de estudio</h1>
+  <p class="lead">Cada escaño es un tema. Se colorea a medida que lo estudias: claro si está pendiente, medio si lo estás estudiando, intenso cuando lo dominas. Pulsa cualquier escaño para abrir su tema.</p>
+  <div class="home">
+    <div><div class="fig" id="hemi" role="img" aria-label="Hemiciclo con 115 escaños, uno por tema"></div>
+    <p class="ts">${done} dominados · ${doing} en estudio · ${T.length-done-doing} pendientes</p></div>
+    <div><div class="legend">${B.map(b=>{const k=b.t.filter(x=>sOf(x[0])===2).length,p=Math.round(k/b.t.length*100);return `<a class="lrow" href="#tema-${b.t[0][0]}"><span>${b.id==="0"?"Tema 0":b.id}. ${esc(b.name)}</span><em>${k} / ${b.t.length}</em><div class="bar"><i style="width:${p}%;background:${b.c}"></i></div></a>`}).join("")}</div>
+    ${nx?`<a class="next" href="#tema-${nx.n}"><small>Siguiente tema</small><strong>${lbl(nx.n)}. ${esc(nx.t)}</strong><span>${esc(nx.d)}</span></a>`:""}</div>
+  </div>
+  <div class="cards"><a class="card" href="#plan-0"><strong>Plan 0</strong><span>Cómo organizarte sin agobiarte: rutina, fases por años, checklists y recursos.</span></a><a class="card" href="#indice"><strong>Índice del temario</strong><span>Los 115 temas por bloques y qué incluirá cada uno.</span></a><a class="card" href="#tema-0"><strong>Empieza por el Tema 0</strong><span>Nóminas, IVA, contratos, pensiones y papeleo explicados desde cero.</span></a></div>`;
+}
+function drawHemi(){
+  const s=document.getElementById("hemi");if(!s)return;
+  const draw=()=>{
+    const W=s.clientWidth,H=s.clientHeight,N=T.length,R=7;
+    const cx=W/2,cy=H-14,rO=Math.min(W/2-10,H-26),rI=rO*.46,d=(rO-rI)/(R-1);
+    const radii=Array.from({length:R},(_,i)=>rI+i*d),sum=radii.reduce((a,b)=>a+b,0);
+    let ks=radii.map(r=>Math.round(N*r/sum));ks[R-1]+=N-ks.reduce((a,b)=>a+b,0);
+    const pts=[];radii.forEach((r,i)=>{const k=ks.at(i);for(let j=0;j<k;j++){const a=Math.PI-(j+.5)/k*Math.PI;pts.push({a,r,x:cx+r*Math.cos(a),y:cy-r*Math.sin(a)})}});
+    pts.sort((p,q)=>q.a-p.a||p.r-q.r);
+    const sr=Math.max(3,Math.min(d*.42,(Math.PI*rI/ks[0])*.42));
+    const done=T.filter(x=>sOf(x.n)===2).length;
+    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${pts.map((p,i)=>{const x=T.at(i),v=sOf(x.n),op=[.22,.6,1].at(v);return `<circle class="seat" data-n="${x.n}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${sr.toFixed(1)}" fill="${x.b.c}" fill-opacity="${op}" stroke="${x.b.c}" stroke-width="1"><title>${lbl(x.n)}. ${esc(x.t)} · ${SN[v]}</title></circle>`}).join("")}<text x="${cx}" y="${cy-rI*.42}" text-anchor="middle" font-family="Sora,sans-serif" font-weight="700" font-size="${Math.max(22,rI*.42)}" fill="currentColor">${done}</text><text x="${cx}" y="${cy-rI*.42+22}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">de ${T.length} temas dominados</text></svg>`;
+  };
+  if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);draw();
+}
+
+function ckGroup(key,g,items){
+  const on=items.filter((_,i)=>st.c[key+"-"+i]).length;
+  return `<div class="grp"><h3>${esc(g)}<em>${on} / ${items.length}</em></h3>${items.map((t,i)=>`<label class="it"><input type="checkbox" data-ck="${key}-${i}" ${st.c[key+"-"+i]?"checked":""}><span>${esc(t)}</span></label>`).join("")}</div>`;
+}
+function progLine(prefix,groups){
+  let tot=0,on=0;groups.forEach((g,gi)=>g[1].forEach((_,i)=>{tot++;if(st.c[prefix+gi+"-"+i])on++}));
+  const p=Math.round(on/tot*100);
+  return `<div class="prog"><span>${on} de ${tot}</span><div class="bar"><i style="width:${p}%;background:var(--crim)"></i></div><span>${p}%</span></div>`;
+}
+function vPlan(){
+  return `<h1>Plan 0: cómo formarte sin agobiarte</h1>
+  <p class="lead">Con 3 a 5 horas a la semana durante 4 años llegas a tener una base sólida, sin quitarle tiempo a tus estudios principales. Lo que cuenta es la constancia, no la velocidad.</p>
+  <div class="links scroll"><a href="#plan-0" data-jump="p-usar">Cómo usarlo</a><a href="#plan-0" data-jump="p-rutina">Rutina semanal</a><a href="#plan-0" data-jump="p-fases">Fases</a><a href="#plan-0" data-jump="p-con">Conocimientos</a><a href="#plan-0" data-jump="p-hab">Habilidades</a><a href="#plan-0" data-jump="p-rec">Recursos</a><a href="#plan-0" data-jump="p-rev">Revisar</a></div>
+  <section id="p-usar"><h2>Cómo usar este plan</h2><ul class="plain">
+  <li><strong>Tus estudios van primero.</strong> En semanas de exámenes, baja a 1 hora o descansa.</li>
+  <li><strong>Poco pero casi todos los días.</strong> 20–30 minutos diarios rinden más que un atracón de 5 horas.</li>
+  <li><strong>Un tema cada vez.</strong> Céntrate en un bloque por trimestre.</li>
+  <li><strong>«Saber suficiente» no es ser experto.</strong> Basta con poder explicarlo con tus palabras en 2 minutos y saber dónde profundizar.</li>
+  <li><strong>Lee de todos los lados.</strong> Contrasta fuentes de ideologías distintas.</li>
+  <li><strong>Marca casillas.</strong> Ver el progreso motiva. Si un punto se atasca, sáltalo y vuelve después.</li></ul></section>
+  <section id="p-rutina"><h2>Rutina semanal tipo, unas 4 horas</h2><div class="scroll"><table><thead><tr><th>Día</th><th>Actividad</th><th>Tiempo</th></tr></thead><tbody>${ROUT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="t">${r[2]}</td></tr>`).join("")}</tbody></table></div>
+  <p><strong>Semana de exámenes:</strong> solo noticias, 10 min al día. <strong>Vacaciones:</strong> puedes subir a 6–8 horas si te apetece.</p></section>
+  <section id="p-fases"><h2>Cuatro años, de las bases a la gestión</h2><div class="phases">${PH.map(p=>`<div class="ph"><h3>${p[0]}</h3><p><strong>Estudia:</strong> ${p[1]}</p><p><strong>Practica:</strong> ${p[2]}</p><p class="m">Meta: ${p[3]}</p></div>`).join("")}</div>
+  <p class="ts">Si un año va más lento, alarga la fase. Con el temario completo de 115 temas, cuenta con algo más de 4 años a este ritmo.</p></section>
+  <section id="p-con"><h2>Checklist de conocimientos</h2><p>Marca un punto cuando puedas explicarlo con tus palabras en 2 minutos.</p>${progLine("k",KNOW)}<div class="ck">${KNOW.map((g,gi)=>ckGroup("k"+gi,g[0],g[1])).join("")}</div></section>
+  <section id="p-hab"><h2>Checklist de habilidades y experiencia</h2><p>Se aprenden haciendo. Marca cada una cuando la hayas hecho al menos una vez.</p>${progLine("h",SKILL)}<div class="ck">${SKILL.map((g,gi)=>ckGroup("h"+gi,g[0],g[1])).join("")}</div></section>
+  <section id="p-rec"><h2>Recursos recomendados</h2><p>Gratuitos o baratos. Elige uno por trimestre; la oferta de cursos cambia cada año.</p><div class="scroll"><table><thead><tr><th>Área</th><th>Recurso</th><th>Tipo</th></tr></thead><tbody>${RES.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div></section>
+  <section id="p-rev"><h2>Revisar el progreso sin agobiarte</h2>${ckGroup("r0","Revisiones",["Cada domingo (10 min): 5 líneas de lo aprendido y casillas marcadas","Cada trimestre (30 min): qué bloque terminé y cuál elijo ahora","Cada año (1 h): contar casillas, ver lo avanzado y ajustar el plan"])}
+  <p><strong>Señales de que vas demasiado rápido:</strong> te cuesta dormir, bajan tus notas o lo vives como una obligación. Si pasa, recorta a solo noticias durante un mes.</p><p><strong>Truco anti-abandono:</strong> si un tema te aburre, cámbialo por otro. El orden importa menos que seguir.</p></section>`;
+}
+function vIndex(){
+  return `<h1>Índice del temario</h1><p class="lead">El Tema 0 de vida adulta y 114 temas en 9 bloques. El contenido de cada tema está pendiente de redactar; cada página muestra ya qué incluirá.</p>
+  ${B.map(b=>{let lastG=null;return `<div class="blk"><h2><i style="background:${b.c}"></i>${b.id==="0"?"":b.k+". "}${esc(b.name)}</h2><div class="tl2">${b.t.map(x=>{let g="";if(x[3]&&x[3]!==lastG){lastG=x[3];g=`</div><p class="sg">${esc(x[3])}</p><div class="tl2">`}return g+`<a class="ti" href="#tema-${x[0]}"><b style="color:${b.c}">${x[0]}</b><strong>${esc(x[1])}${pill(x[0])}</strong><span>${esc(x[2])}</span></a>`}).join("")}</div></div>`}).join("")}
+  <section><h2>Cómo será cada tema</h2><div class="ck">${COMMON.map(g=>`<div class="grp"><h3>${g[0]}</h3><ul class="plain">${g[1].map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}<div class="grp"><h3>Reglas de estilo</h3><ul class="plain">${RULES.map(i=>`<li>${i}</li>`).join("")}</ul></div></div></section>`;
+}
+function vTema(n){
+  const x=byN(n);if(!x)return vHome();
+  const v=sOf(n),i=T.indexOf(x),pv=T.at(i-1),nx=T[i+1];
+  const head=`<div class="head" style="background:${x.b.c}"><span class="k">${x.b.id==="0"?"Antes de todo":x.b.k+" · "+esc(x.b.name)}${x.g?" · "+esc(x.g):""}</span><h1>${lbl(n)}. ${esc(x.t)}</h1><p>${esc(x.d)}</p><div class="status">${SN.map((s,k)=>`<button type="button" data-st="${k}" class="${v===k?"on":""}">${s}</button>`).join("")}</div></div>`;
+  let body;
+  if(n===0){
+    body=`<div class="note">El contenido de cada apartado está pendiente de redactar. Mientras tanto, marca los apartados que ya entiendes.</div>${progLine("a",A0)}<div class="ck">${A0.map((g,gi)=>{const items=g[1];const on=items.filter((_,j)=>st.c["a"+gi+"-"+j]).length;return `<div class="grp"><h3>${g[0]}<em>${on} / ${items.length}</em></h3>${items.map((it,j)=>`<label class="it"><input type="checkbox" data-ck="a${gi}-${j}" ${st.c["a"+gi+"-"+j]?"checked":""}><span><strong>${it[0]} ${esc(it[1])}.</strong> ${esc(it[2])}</span></label>`).join("")}</div>`}).join("")}</div>`;
+  }else{
+    let c=0;
+    body=`<div class="note">El contenido de este tema está pendiente de redactar. Aquí ves la estructura que tendrá.${SENS.includes(n)?" Es un tema sensible: presentará todas las posturas con respeto y distinguirá hechos de interpretaciones.":""}</div>
+    <div class="two"><div><h2>Lo que tendrá este tema</h2>${COMMON.map(g=>`<p class="gl">${g[0]}</p><ol class="st" start="${c+1}">${g[1].map(it=>{c++;return `<li>${it}</li>`}).join("")}</ol>`).join("")}</div>
+    <div><h2>Específico de ${esc(x.b.name.toLowerCase())}</h2><ul class="plain">${SPEC[x.b.id].map(it=>`<li>${it}</li>`).join("")}</ul></div></div>`;
+  }
+  return head+body+`<section><h2>Tus notas</h2><textarea id="nota" data-note="${n}" placeholder="Apunta ideas, dudas o preguntas sobre este tema…">${esc(st.n[n]||"")}</textarea><p class="ts">Las notas se guardan solo en este navegador.</p></section>
+  <section><h2>Otros temas del bloque</h2><div class="chips">${x.b.t.map(y=>`<a href="#tema-${y[0]}" class="${y[0]===n?"on":""}">${y[0]}. ${esc(y[1])}</a>`).join("")}</div></section>
+  <div class="pn">${i>0?`<a href="#tema-${pv.n}">← ${lbl(pv.n)}. ${esc(pv.t)}</a>`:"<span></span>"}${nx?`<a href="#tema-${nx.n}">${lbl(nx.n)}. ${esc(nx.t)} →</a>`:""}</div>`;
+}
+
+// ---------- Novedades (cambiar en cada versión, junto con package.json y CHANGELOG.txt) ----------
+const NOVEDADES=[
+["1.0.0","Primera versión",["Hemiciclo de estudio: cada escaño es un tema y se colorea al estudiarlo","Plan 0 con rutina semanal, fases por años, checklists y recursos","Índice con el Tema 0 y los 114 temas en 9 bloques","Página para cada tema con su estructura, estado y notas","Actualización automática desde GitHub"]]
+];
+
+// ---------- Ajustes y actualizaciones ----------
+const API=window.api||null;
+st.cfg=st.cfg||{autoUpdate:true};
+let VERSION=NOVEDADES[0][0],upd=null,updLater=null,bgVer=null,prepared=false,lastCheck=0;
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),4200)};
+function vAjustes(){
+  return `<h1>Ajustes y novedades</h1><p class="lead">Tienes la versión <strong>${esc(VERSION)}</strong> de Temario Presidencia.</p>
+  <section><h2>Actualizaciones</h2>
+  ${API?`<label class="sw"><input type="checkbox" id="autoUpdate" ${st.cfg.autoUpdate?"checked":""}><span><strong>Actualizar automáticamente</strong><br><span class="ts">Si eliges «Más tarde», la versión nueva se descarga sola y se instala al cerrar la app.</span></span></label>
+  <div class="row" style="justify-content:flex-start;margin-top:16px"><button type="button" class="b1" data-act="check">Buscar actualizaciones</button><button type="button" class="b2" data-act="page">Ver versiones en GitHub</button></div>
+  <p class="ts">La app busca versiones nuevas al abrirse, cada 5 minutos y al volver a la ventana. Tu progreso y tus notas no se tocan al actualizar.</p>`
+  :`<p>Las actualizaciones automáticas solo funcionan en la app de escritorio para Windows.</p>`}</section>
+  <section><h2>Novedades</h2>${NOVEDADES.map(n=>`<div class="nov"><h3>Versión ${esc(n[0])}<span>${esc(n[1])}</span></h3><ul class="plain">${n[2].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</section>
+  <section><h2>Tus datos</h2><p>Tu progreso, las casillas y las notas se guardan en este ordenador, aparte del programa. Al actualizar no se pierden.</p><div class="row" style="justify-content:flex-start"><button type="button" class="b2" data-act="reset">Borrar todo mi progreso</button></div></section>`;
+}
+const updBar=document.getElementById("updbar");
+function setBar(html){updBar.innerHTML=html;updBar.hidden=!html}
+function overlay(html){closeOv();const o=document.createElement("div");o.className="ov";o.id="ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.innerHTML=`<div class="box">${html}</div>`;document.body.appendChild(o);const b=o.querySelector(".b1");if(b)b.focus();return o}
+function closeOv(){const o=document.getElementById("ov");if(o)o.remove()}
+const verOf=r=>String(r.tag).replace(/^v/i,"");
+const mbOf=r=>r.asset&&r.asset.size?` · ${(r.asset.size/1048576).toFixed(0)} MB`:"";
+let onProg=null;
+if(API)API.onUpdateProgress(({got,total,phase})=>{
+  const pc=total?Math.min(100,got/total*100):0;
+  const txt=phase==="extract"?"Preparando la instalación…":`Descargando… ${Math.floor(pc)} %`;
+  if(onProg)onProg(phase==="extract"?100:pc,txt);
+  const f=document.getElementById("bgfill"),t=document.getElementById("bgtxt");
+  if(f&&t){f.style.width=(phase==="extract"?100:pc)+"%";t.textContent=phase==="extract"?`Preparando la versión ${bgVer}…`:`Descargando la versión ${bgVer}… ${Math.floor(pc)} %`}
+});
+function updateScreen(r){
+  const o=overlay(`<span class="k">Actualización disponible</span><h2>Temario Presidencia ${esc(verOf(r))}</h2><p>Tienes la ${esc(VERSION)}${mbOf(r)}. Tu progreso y tus notas no se tocan.</p>
+  ${r.body?`<div class="notes">${esc(r.body)}</div>`:""}<div class="big" hidden><i></i></div><p class="ts" id="uftxt" hidden></p>
+  <div class="row"><button type="button" class="b2" data-u="later">Más tarde</button><button type="button" class="b1" data-u="go">Descargar y reiniciar</button></div>`);
+  o.addEventListener("click",async e=>{
+    const b=e.target.closest("[data-u]");if(!b)return;
+    if(b.dataset.u==="later"){updLater=r.tag;closeOv();if(st.cfg.autoUpdate)prepareSilently(r);else setBar(`<span>Versión ${esc(verOf(r))} disponible</span><button type="button" data-bar="show">Actualizar</button>`);return}
+    o.querySelectorAll("[data-u]").forEach(x=>x.disabled=true);b.textContent="Descargando…";
+    const big=o.querySelector(".big"),fill=big.querySelector("i"),t=o.querySelector("#uftxt");big.hidden=false;t.hidden=false;
+    onProg=(pc,s)=>{fill.style.width=pc+"%";t.textContent=s};
+    try{save();await API.updateInstall(r.asset.url);t.textContent="Listo. La app se cierra y se vuelve a abrir sola con la versión nueva.";b.textContent="Reiniciando…"}
+    catch(err){o.querySelectorAll("[data-u]").forEach(x=>x.disabled=false);b.textContent="Reintentar";t.textContent="No se pudo actualizar: "+err.message}
+  });
+}
+// Cuando no se puede instalar sola (abierta desde el .zip o sin permiso de escritura): solo avisa
+function noticeScreen(r){
+  const o=overlay(`<span class="k">Hay una versión nueva</span><h2>Temario Presidencia ${esc(verOf(r))}</h2><p>Tienes la ${esc(VERSION)}. Esta copia no se puede actualizar sola: descarga el zip nuevo, descomprímelo y ábrelo. Tu progreso no se pierde.</p>
+  ${r.body?`<div class="notes">${esc(r.body)}</div>`:""}
+  <div class="row"><button type="button" class="b3" data-u="skip">No avisar de esta versión</button><button type="button" class="b2" data-u="later">Más tarde</button><button type="button" class="b1" data-u="page">Ir a la descarga</button></div>`);
+  o.addEventListener("click",e=>{const b=e.target.closest("[data-u]");if(!b)return;
+    if(b.dataset.u==="skip"){st.cfg.skip=r.tag;save()}
+    if(b.dataset.u==="later"){st.cfg.laterAt=Date.now();save()}
+    if(b.dataset.u==="page")API.updatePage();
+    closeOv()});
+}
+async function prepareSilently(r){
+  if(prepared)return;bgVer=verOf(r);
+  setBar(`<span id="bgtxt">Descargando la versión ${esc(bgVer)}…</span><div class="mini"><i id="bgfill"></i></div>`);
+  try{await API.updatePrepare(r.asset.url);prepared=true;
+    setBar(`<span>Versión ${esc(bgVer)} lista: se instalará al cerrar la app</span><button type="button" data-bar="now">Reiniciar y actualizar</button>`)}
+  catch(e){setBar(`<span>No se pudo descargar la versión ${esc(bgVer)}</span><button type="button" data-bar="retry">Reintentar</button>`)}
+}
+async function checkUpd(manual){
+  if(!API)return;lastCheck=Date.now();
+  let r;try{r=await API.updateCheck()}catch(e){if(manual)toast("No se ha podido comprobar: no hay conexión o GitHub no responde.");return}
+  if(!r.tag||!r.newer){if(manual)toast(`Ya tienes la última versión (${VERSION}).`);return}
+  upd=r;
+  if(document.getElementById("ov"))return;
+  if(r.canInstall){
+    if(!manual&&updLater===r.tag){if(st.cfg.autoUpdate)prepareSilently(r);return}
+    updateScreen(r);return;
+  }
+  if(!manual&&(st.cfg.skip===r.tag||Date.now()-(st.cfg.laterAt||0)<20*3600e3))return;
+  noticeScreen(r);
+}
+updBar.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-bar]");if(!b||!upd)return;
+  if(b.dataset.bar==="show")updateScreen(upd);
+  if(b.dataset.bar==="retry")prepareSilently(upd);
+  if(b.dataset.bar==="now"){b.disabled=true;b.textContent="Actualizando…";try{save();await API.updateInstall(upd.asset.url)}catch(err){b.disabled=false;b.textContent="Reiniciar y actualizar";toast("No se pudo actualizar: "+err.message)}}
+});
+async function initUpd(){
+  if(!API)return;
+  try{VERSION=await API.version()}catch(e){}
+  if(cur.v==="ajustes")route();
+  try{if(await API.fromArchive())overlay(`<span class="k">Aviso</span><h2>Estás abriendo la app desde dentro del .zip</h2><p>Así Windows la saca a una carpeta temporal: no se puede actualizar y esa carpeta se borra al cerrar.</p><ol class="st"><li>Cierra Temario Presidencia.</li><li>Clic derecho en el .zip › <strong>Extraer todo…</strong> y guárdalo, por ejemplo, en Documentos.</li><li>Abre <strong>Temario Presidencia.exe</strong> desde la carpeta extraída.</li></ol><div class="row"><button type="button" class="b1" data-u="ok">Entendido</button></div>`).addEventListener("click",e=>{if(e.target.closest("[data-u]"))closeOv()})}catch(e){}
+  checkUpd(false);
+  setInterval(()=>checkUpd(false),5*60*1000);
+  window.addEventListener("focus",()=>{if(Date.now()-lastCheck>2*60*1000)checkUpd(false)});
+}
+view.addEventListener("click",e=>{
+  const a=e.target.closest("[data-act]");if(!a)return;
+  if(a.dataset.act==="check")checkUpd(true);
+  if(a.dataset.act==="page"&&API)API.updatePage();
+  if(a.dataset.act==="reset"){const o=overlay(`<h2>¿Borrar todo tu progreso?</h2><p>Se quitan los estados de los temas, las casillas marcadas y tus notas. No se puede deshacer.</p><div class="row"><button type="button" class="b2" data-u="no">Cancelar</button><button type="button" class="b1" data-u="yes">Borrar</button></div>`);
+    o.addEventListener("click",ev=>{const b=ev.target.closest("[data-u]");if(!b)return;if(b.dataset.u==="yes"){st.s={};st.c={};st.n={};save();toast("Progreso borrado.")}closeOv()})}
+});
+view.addEventListener("change",e=>{if(e.target.id==="autoUpdate"){st.cfg.autoUpdate=e.target.checked;save()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const o=document.getElementById("ov");if(o&&!o.querySelector("button:disabled"))closeOv()}});
+
+let cur={v:"inicio",b:null};
+function route(){
+  const h=(location.hash||"#inicio").slice(1);
+  const m=/^tema-(\d+)$/.exec(h);
+  cur={v:h,b:m&&byN(+m[1])?byN(+m[1]).b.id:null};
+  view.innerHTML=m?vTema(+m[1]):h==="plan-0"?vPlan():h==="indice"?vIndex():h==="ajustes"?vAjustes():(cur.v="inicio",vHome());
+  drawNav();drawTree();side.classList.remove("open");mainEl.scrollTop=0;
+  if(cur.v==="inicio")drawHemi();else if(ro){ro.disconnect();ro=null}
+}
+window.addEventListener("hashchange",route);
+document.getElementById("q").addEventListener("input",drawTree);
+document.getElementById("menu").addEventListener("click",()=>side.classList.toggle("open"));
+view.addEventListener("click",e=>{
+  const seat=e.target.closest(".seat");if(seat){location.hash="tema-"+seat.dataset.n;return}
+  const j=e.target.closest("[data-jump]");if(j){e.preventDefault();const el=document.getElementById(j.dataset.jump);if(el)el.scrollIntoView({behavior:"smooth"});return}
+  const b=e.target.closest("[data-st]");if(b){const m=/^tema-(\d+)$/.exec(cur.v);if(m){st.s[m[1]]=+b.dataset.st;save();const y=mainEl.scrollTop;view.innerHTML=vTema(+m[1]);drawTree();mainEl.scrollTop=y}}
+});
+view.addEventListener("change",e=>{
+  const c=e.target.closest("[data-ck]");if(!c)return;
+  if(c.checked)st.c[c.dataset.ck]=1;else delete st.c[c.dataset.ck];save();
+  const y=mainEl.scrollTop;const m=/^tema-(\d+)$/.exec(cur.v);view.innerHTML=m?vTema(+m[1]):vPlan();mainEl.scrollTop=y;
+});
+view.addEventListener("input",e=>{const t=e.target.closest("[data-note]");if(t){st.n[t.dataset.note]=t.value;save()}});
+route();
+initUpd();
+}
+</script>
+</body>
+</html>

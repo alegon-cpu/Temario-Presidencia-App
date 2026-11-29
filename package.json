@@ -1,0 +1,16 @@
+{
+  "name": "temario-presidencia",
+  "productName": "Temario Presidencia",
+  "version": "1.0.0",
+  "description": "Temario y plan de formación para entender cómo gobernar España",
+  "main": "main.js",
+  "author": "alegon-cpu",
+  "license": "MIT",
+  "dependencies": {
+    "adm-zip": "0.5.16"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "electron": "44.11.3"
+  }
+}

@@ -1,0 +1,9 @@
+Temario Presidencia: novedades de cada versión
+(la más nueva arriba)
+
+v1.0.0
+- Hemiciclo de estudio: cada escaño es un tema y se colorea al estudiarlo.
+- Plan 0 con rutina semanal, fases por años, checklists y recursos.
+- Índice con el Tema 0 y los 114 temas en 9 bloques.
+- Página para cada tema con su estructura, estado y notas.
+- Actualización automática desde GitHub.

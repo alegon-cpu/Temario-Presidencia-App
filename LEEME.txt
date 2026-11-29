@@ -1,0 +1,16 @@
+TEMARIO PRESIDENCIA
+
+Cómo abrirla
+- Abre «Temario Presidencia.exe».
+- No la abras desde dentro del .zip: extrae primero la carpeta (clic derecho > Extraer todo).
+- Si Windows dice «Windows protegió su PC»: «Más información» > «Ejecutar de todas formas».
+
+Actualizaciones
+- La app busca versiones nuevas al abrirse, cada 5 minutos y al volver a la ventana.
+- «Descargar y reiniciar» la instala al momento. Con «Más tarde» se prepara sola y se instala al cerrar
+  (si está activado «Actualizar automáticamente» en Ajustes y novedades).
+- Antes de instalar, comprueba la huella SHA-256 de la descarga.
+
+Tus datos
+- Tu progreso, las casillas y las notas se guardan en tu usuario de Windows, aparte del programa.
+  Al actualizar no se pierden.

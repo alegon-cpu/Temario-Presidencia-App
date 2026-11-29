@@ -1,0 +1,50 @@
+// Pruebas que se pasan antes de publicar (node test-app.js)
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const U = require('./updater-lib');
+const pkg = require('./package.json');
+
+// 1. Comparar versiones
+assert.strictEqual(U.isNewer('v1.0.1', '1.0.0'), true);
+assert.strictEqual(U.isNewer('1.10.0', '1.9.9'), true);
+assert.strictEqual(U.isNewer('v1.0.0', '1.0.0'), false);
+assert.strictEqual(U.isNewer('0.9.9', '1.0.0'), false);
+assert.strictEqual(U.isNewer('2.0', '1.9.9'), true);
+
+// 2. Solo se aceptan descargas de las Releases de este repositorio
+assert.ok(U.validDownload(U.DL_PREFIX + 'v1.0.0/' + U.winZipName('1.0.0')));
+assert.ok(!U.validDownload('https://github.com/otro/repo/releases/download/v1.0.0/x.zip'));
+assert.ok(!U.validDownload('https://evil.example.com/' + U.DL_PREFIX));
+
+// 3. Plan B: leer la versión de la página web y deducir los archivos
+assert.strictEqual(U.tagFromHtml('<a href="/alegon-cpu/Temario-Presidencia-App/releases/tag/v1.2.3">'), 'v1.2.3');
+assert.strictEqual(U.tagFromHtml('nada'), null);
+const as = U.assetsFromTag('v1.2.3');
+assert.strictEqual(as[0].name, 'Temario-Presidencia-1.2.3-Windows.zip');
+assert.strictEqual(as[1].name, 'Temario-Presidencia-1.2.3-Windows.zip.sha256');
+assert.ok(as.every(a => U.validDownload(a.browser_download_url)));
+
+// 4. Huella SHA-256
+const h = 'a'.repeat(64);
+assert.strictEqual(U.shaFromText(h + '  Temario-Presidencia-1.0.0-Windows.zip\n'), h);
+assert.strictEqual(U.shaFromText('sin huella'), null);
+
+// 5. La versión está en las novedades de la app y en el CHANGELOG
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+assert.ok(html.includes(`["${pkg.version}",`), 'index.html no tiene las novedades de la ' + pkg.version);
+assert.ok(new RegExp('^v' + pkg.version.replace(/\./g, '\\.') + '\\b', 'm').test(fs.readFileSync(path.join(__dirname, 'CHANGELOG.txt'), 'utf8')), 'CHANGELOG.txt no tiene la v' + pkg.version);
+
+// 6. El código de la página no tiene errores de sintaxis
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+assert.ok(scripts.length >= 1);
+for (const s of scripts) new vm.Script(s);
+
+// 7. Los 115 temas están, sin números repetidos ni huecos (0 a 114)
+const nums = [...html.matchAll(/^\[(\d+),"/gm)].map(m => +m[1]).concat([0]);
+const uniq = [...new Set(nums)].sort((a, b) => a - b);
+assert.strictEqual(uniq.length, 115, 'temas: ' + uniq.length);
+assert.deepStrictEqual(uniq, Array.from({ length: 115 }, (_, i) => i));
+
+console.log('Pruebas OK (versión ' + pkg.version + ')');
