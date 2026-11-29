@@ -1,6 +1,10 @@
 Temario Presidencia: novedades de cada versión
 (la más nueva arriba)
 
+v2.2.0
+- Los 36 apartados del Tema 0 ahora están explicados a fondo: idea en una frase, explicación paso a paso, ejemplos con cuentas, cómo hacer cada trámite, errores típicos y preguntas para comprobar que lo entiendes.
+- Más ejemplos resueltos: nómina línea a línea, baja médica, indemnizaciones, paro, factura de autónomo, préstamo, tarjeta revolving, hipoteca y presupuesto.
+
 v2.1.0
 - El Tema 0 «La vida adulta desde cero» ya tiene todo su contenido: 36 apartados con datos de noviembre de 2026.
 - Nóminas calculadas paso a paso, tablas de IVA, IRPF, cotizaciones, despidos y alquiler.

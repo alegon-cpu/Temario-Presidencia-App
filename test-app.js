@@ -49,12 +49,17 @@ assert.deepStrictEqual(uniq, Array.from({ length: 115 }, (_, i) => i));
 
 // 8. Contenido del Tema 0: un texto para cada uno de los 36 apartados del índice
 {
-  const win = {}; vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'temas', 'tema-0.js'), 'utf8'), { window: win });
+  const win = {}, files = [...html.matchAll(/<script src="(temas\/[^"]+)"><\/script>/g)].map(m => m[1]);
+  assert.ok(files.length >= 5, 'faltan archivos del tema 0 en index.html');
+  for (const f of files) vm.runInNewContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), { window: win }, { filename: f });
   const C = win.TEMARIO && win.TEMARIO[0];
   assert.ok(C, 'temas/tema-0.js no define TEMARIO[0]');
   const codes = [...html.matchAll(/\["(0\.\d+)","/g)].map(m => m[1]);
   assert.strictEqual(codes.length, 36, 'apartados en el índice: ' + codes.length);
-  for (const c of codes) assert.ok(C.ap[c] && C.ap[c].length > 200, 'falta o es muy corto el apartado ' + c);
+  for (const c of codes) {
+    assert.ok(C.ap[c] && C.ap[c].length > 2000, 'falta o es muy corto el apartado ' + c);
+    assert.ok(/Comprueba que lo entiendes/.test(C.ap[c]), 'el apartado ' + c + ' no tiene preguntas de comprobación');
+  }
   assert.strictEqual(Object.keys(C.ap).length, 36);
   assert.strictEqual(C.preguntas.length, 25);
   assert.strictEqual(C.tarjetas.length, 30);
