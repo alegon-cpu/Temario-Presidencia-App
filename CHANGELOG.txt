@@ -1,6 +1,11 @@
 Temario Presidencia: novedades de cada versión
 (la más nueva arriba)
 
+v2.0.1
+- Actualizada la librería que descomprime las actualizaciones (adm-zip 0.6.1), que tenía fallos de seguridad conocidos.
+- La limpieza de la carpeta Libreta solo puede borrar archivos .md de esa carpeta.
+- El programa publicado es idéntico, byte a byte, al código del repositorio.
+
 v2.0.0
 - Instalador para Windows con accesos directos en el escritorio y en el menú Inicio.
 - Barra de título propia con pestañas (Ctrl+T, Ctrl+W, Ctrl+clic) y botones de atrás y adelante.

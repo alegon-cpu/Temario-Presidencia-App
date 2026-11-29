@@ -313,7 +313,11 @@ function saveLibreta(txt) {
   }
   // Se borran solo los .md que hizo la app y ya no son de ninguna página
   const made = path.join(md, '.hechas-por-la-app.json'), before = readJson(made) || [];
-  for (const n of before) if (!want.has(n)) { try { fs.unlinkSync(path.join(md, n)); } catch (e) {} }
+  // (solo nombres sueltos .md de esta carpeta: nunca rutas a otras carpetas)
+  for (const n of Array.isArray(before) ? before : []) {
+    if (typeof n !== 'string' || want.has(n) || n !== path.basename(n) || !/\.md$/i.test(n)) continue;
+    try { fs.unlinkSync(path.join(md, n)); } catch (e) {}
+  }
   try { fs.writeFileSync(made, JSON.stringify([...want])); } catch (e) {}
 }
 h('lib:save', txt => { saveLibreta(String(txt)); return true; });

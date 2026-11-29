@@ -1,7 +1,7 @@
 {
   "name": "temario-presidencia",
   "productName": "Temario Presidencia",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Temario y plan de formación para entender cómo gobernar España",
   "main": "main.js",
   "author": {
@@ -10,7 +10,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "adm-zip": "0.5.16",
+    "adm-zip": "0.6.1",
     "docx": "9.15.4"
   },
   "devDependencies": {
