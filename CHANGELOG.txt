@@ -1,6 +1,13 @@
 Temario Presidencia: novedades de cada versión
 (la más nueva arriba)
 
+v2.1.0
+- El Tema 0 «La vida adulta desde cero» ya tiene todo su contenido: 36 apartados con datos de noviembre de 2026.
+- Nóminas calculadas paso a paso, tablas de IVA, IRPF, cotizaciones, despidos y alquiler.
+- Autoevaluación de 25 preguntas, glosario y caso práctico «Si fueras presidente».
+- 30 tarjetas listas para añadir a tu repaso con un clic.
+- El buscador (Ctrl+K) encuentra también dentro de los apartados.
+
 v2.0.1
 - Actualizada la librería que descomprime las actualizaciones (adm-zip 0.6.1), que tenía fallos de seguridad conocidos.
 - La limpieza de la carpeta Libreta solo puede borrar archivos .md de esa carpeta.

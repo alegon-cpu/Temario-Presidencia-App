@@ -47,4 +47,20 @@ const uniq = [...new Set(nums)].sort((a, b) => a - b);
 assert.strictEqual(uniq.length, 115, 'temas: ' + uniq.length);
 assert.deepStrictEqual(uniq, Array.from({ length: 115 }, (_, i) => i));
 
+// 8. Contenido del Tema 0: un texto para cada uno de los 36 apartados del índice
+{
+  const win = {}; vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'temas', 'tema-0.js'), 'utf8'), { window: win });
+  const C = win.TEMARIO && win.TEMARIO[0];
+  assert.ok(C, 'temas/tema-0.js no define TEMARIO[0]');
+  const codes = [...html.matchAll(/\["(0\.\d+)","/g)].map(m => m[1]);
+  assert.strictEqual(codes.length, 36, 'apartados en el índice: ' + codes.length);
+  for (const c of codes) assert.ok(C.ap[c] && C.ap[c].length > 200, 'falta o es muy corto el apartado ' + c);
+  assert.strictEqual(Object.keys(C.ap).length, 36);
+  assert.strictEqual(C.preguntas.length, 25);
+  assert.strictEqual(C.tarjetas.length, 30);
+  assert.strictEqual(C.resumen.length, 5);
+  for (const [q, a] of [...C.preguntas, ...C.tarjetas]) assert.ok(q && a, 'pregunta o tarjeta vacía');
+  assert.ok(!/`/.test(Object.values(C.ap).join('')), 'comilla invertida en el contenido');
+}
+
 console.log('Pruebas OK (versión ' + pkg.version + ')');
