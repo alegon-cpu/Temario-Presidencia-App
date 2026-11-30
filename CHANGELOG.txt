@@ -1,6 +1,14 @@
 Temario Presidencia: novedades de cada versión
 (la más nueva arriba)
 
+v2.5.0
+- Tu usuario: la app te pide un nombre y puedes guardar tu progreso en GitHub (rama «progreso» del repositorio). Cualquiera puede descargarlo; solo tú puedes cambiarlo, con tu contraseña.
+- La llave de GitHub se guarda en tu ordenador cifrada con tu contraseña (AES-256-GCM) y solo se usa mientras la app está desbloqueada.
+- Descarga el progreso de cualquier usuario y cárgalo en tu app o guárdalo como archivo.
+- Bloque I · Tema 1, «Política, poder y democracia», completo como libro: 32 apartados en 9 partes, tests, glosario, tarjetas y caso práctico.
+- Cada bloque numera sus temas desde el 1.
+- Dentro de un tema, las agrupaciones se llaman «partes».
+
 v2.4.0
 - El Tema 0 se lee como un libro: la presentación sale solo la primera vez y después el tema es un texto seguido, con un capítulo por apartado.
 - Varias marcas en cada apartado: Leído (se pone sola al terminarlo), Lo sé explicar, Repasar, Tengo dudas e Importante.

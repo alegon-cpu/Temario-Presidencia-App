@@ -586,3 +586,98 @@ app.on('will-quit', () => {
   launchInstaller(prepared, false).catch(() => {});
 });
 h('update:page', () => shell.openExternal(`https://github.com/${U.REPO}/releases/latest`));
+
+// ---------- Cuenta: progreso público en GitHub (rama «progreso», carpeta usuarios/) ----------
+// Leer es público. Para escribir hace falta una llave de GitHub con permiso solo sobre este repositorio,
+// que se guarda en config.json cifrada (AES-256-GCM) con una clave sacada de tu contraseña (scrypt).
+// La llave descifrada solo vive en memoria mientras la app está abierta y desbloqueada.
+const crypto = require('crypto');
+const CLOUD_BRANCH = 'progreso';
+let cloudTok = null;
+const okName = n => /^[A-Za-z0-9_-]{2,30}$/.test(n || '');
+const kdf = (pw, salt) => crypto.scryptSync(String(pw), salt, 32, { N: 16384, r: 8, p: 1 });
+function seal(tok, pw) {
+  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', kdf(pw, salt), iv);
+  const ct = Buffer.concat([c.update(tok, 'utf8'), c.final()]);
+  return { salt: salt.toString('base64'), iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), ct: ct.toString('base64') };
+}
+function unseal(o, pw) {
+  try {
+    const d = crypto.createDecipheriv('aes-256-gcm', kdf(pw, Buffer.from(o.salt, 'base64')), Buffer.from(o.iv, 'base64'));
+    d.setAuthTag(Buffer.from(o.tag, 'base64'));
+    return Buffer.concat([d.update(Buffer.from(o.ct, 'base64')), d.final()]).toString('utf8');
+  } catch (e) { throw new Error('Contraseña incorrecta.'); }
+}
+async function ghApi(method, p, tok, body, raw) {
+  const headers = { 'User-Agent': 'Temario-Presidencia', Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  if (tok) headers.Authorization = 'Bearer ' + tok;
+  if (body) headers['Content-Type'] = 'application/json';
+  let r;
+  try { r = await net.fetch(`${process.env.TP_TEST_GH_API || 'https://api.github.com'}/repos/${U.REPO}${p}`, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); }
+  catch (e) { throw new Error('Sin conexión con GitHub. Revisa internet e inténtalo de nuevo.'); }
+  const txt = await r.text(); let j = null;
+  if (!raw) { try { j = JSON.parse(txt); } catch (e) {} }
+  return { s: r.status, j, txt };
+}
+function ghFail(r, what) {
+  if (r.s === 401) return new Error('La llave de GitHub no es válida o ha caducado. Desconecta y conecta una nueva.');
+  if (r.s === 403 || r.s === 404) return new Error('La llave no tiene permiso para escribir en el repositorio. Al crearla elige solo «Temario-Presidencia-App» y «Contents: Read and write».');
+  return new Error(`GitHub no ha dejado ${what} (error ${r.s}${r.j && r.j.message ? ': ' + r.j.message : ''}).`);
+}
+// Crea la rama «progreso» vacía (sin el código de la app) si todavía no existe
+async function ensureBranch(tok) {
+  const r = await ghApi('GET', `/git/ref/heads/${CLOUD_BRANCH}`, tok);
+  if (r.s === 200) return;
+  if (r.s !== 404) throw ghFail(r, 'comprobar la rama');
+  const t = await ghApi('POST', '/git/trees', tok, { tree: [{ path: 'usuarios/LEEME.md', mode: '100644', type: 'blob', content: '# Progreso de los usuarios\n\nCada archivo `nombre.json` es el progreso público de un usuario de Temario Presidencia.\nCualquiera puede descargarlo desde la app (Ajustes > Tu cuenta). Solo su dueño puede cambiarlo.\n' }] });
+  if (t.s !== 201) throw ghFail(t, 'crear la carpeta de usuarios');
+  const c = await ghApi('POST', '/git/commits', tok, { message: 'Crear la rama de progreso de usuarios', tree: t.j.sha, parents: [] });
+  if (c.s !== 201) throw ghFail(c, 'crear la rama');
+  const f = await ghApi('POST', '/git/refs', tok, { ref: `refs/heads/${CLOUD_BRANCH}`, sha: c.j.sha });
+  if (f.s !== 201 && f.s !== 422) throw ghFail(f, 'crear la rama');
+}
+const cloudStatus = () => ({ user: cfg.cloudUser || '', linked: !!cfg.cloudKey, unlocked: !!cloudTok, last: cfg.cloudLast || null, auto: cfg.cloudAuto !== false, lib: !!cfg.cloudLib, repo: U.REPO, branch: CLOUD_BRANCH });
+h('cloud:status', () => cloudStatus());
+h('cloud:setUser', n => { n = String(n || '').trim(); if (!okName(n)) throw new Error('El nombre solo puede tener letras sin tildes, números, «-» y «_» (de 2 a 30).'); cfg.cloudUser = n; saveCfg(); return cloudStatus(); });
+h('cloud:setOpts', o => { if ('auto' in o) cfg.cloudAuto = !!o.auto; if ('lib' in o) cfg.cloudLib = !!o.lib; saveCfg(); return cloudStatus(); });
+h('cloud:link', async o => {
+  const tok = String(o.token || '').trim(), pw = String(o.password || '');
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) throw new Error('Eso no parece una llave de GitHub. Empieza por «github_pat_».');
+  if (pw.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres.');
+  await ensureBranch(tok);
+  cfg.cloudKey = seal(tok, pw); saveCfg(); cloudTok = tok;
+  return cloudStatus();
+});
+h('cloud:unlock', pw => { if (!cfg.cloudKey) throw new Error('No hay ninguna llave conectada.'); cloudTok = unseal(cfg.cloudKey, pw); return cloudStatus(); });
+h('cloud:lock', () => { cloudTok = null; return cloudStatus(); });
+h('cloud:unlink', () => { cloudTok = null; delete cfg.cloudKey; delete cfg.cloudLast; saveCfg(); return cloudStatus(); });
+h('cloud:upload', async json => {
+  if (!cfg.cloudUser) throw new Error('Primero elige tu nombre de usuario.');
+  if (!cfg.cloudKey) throw new Error('Primero conecta tu llave de GitHub.');
+  if (!cloudTok) throw new Error('LOCKED');
+  const p = `/contents/usuarios/${encodeURIComponent(cfg.cloudUser)}.json`;
+  await ensureBranch(cloudTok);
+  const g = await ghApi('GET', `${p}?ref=${CLOUD_BRANCH}`, cloudTok);
+  if (g.s === 401) { cloudTok = null; throw ghFail(g); }
+  const body = { message: `Progreso de ${cfg.cloudUser}`, content: Buffer.from(String(json), 'utf8').toString('base64'), branch: CLOUD_BRANCH };
+  if (g.s === 200 && g.j && g.j.sha) body.sha = g.j.sha;
+  const r = await ghApi('PUT', p, cloudTok, body);
+  if (r.s !== 200 && r.s !== 201) { if (r.s === 401) cloudTok = null; throw ghFail(r, 'guardar tu progreso'); }
+  cfg.cloudLast = new Date().toISOString(); saveCfg();
+  return cloudStatus();
+});
+h('cloud:download', async n => {
+  n = String(n || '').trim(); if (!okName(n)) throw new Error('Ese nombre de usuario no es válido.');
+  const r = await ghApi('GET', `/contents/usuarios/${encodeURIComponent(n)}.json?ref=${CLOUD_BRANCH}`, cloudTok, null, true);
+  if (r.s === 404) return null;
+  if (r.s !== 200) throw new Error(r.s === 403 ? 'GitHub limita las descargas sin cuenta a 60 por hora. Espera un poco.' : `No se pudo descargar (error ${r.s}).`);
+  return r.txt;
+});
+h('cloud:list', async () => {
+  const r = await ghApi('GET', `/contents/usuarios?ref=${CLOUD_BRANCH}`, cloudTok);
+  if (r.s === 404) return [];
+  if (r.s !== 200 || !Array.isArray(r.j)) throw new Error(`No se pudo ver la lista (error ${r.s}).`);
+  return r.j.filter(f => f.type === 'file' && /\.json$/.test(f.name)).map(f => f.name.replace(/\.json$/, '')).sort((a, b) => a.localeCompare(b, 'es'));
+});
+h('cloud:tokenPage', () => shell.openExternal('https://github.com/settings/personal-access-tokens/new?name=Temario%20Presidencia&description=Guardar%20mi%20progreso%20del%20temario&expires_in=366&contents=write'));

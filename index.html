@@ -464,6 +464,18 @@ abbr.gl:focus-visible{outline:2px solid var(--acc);border-radius:3px}
 .tko{color:#b4500d;font-weight:600}.tok{color:#1f6b47;font-weight:600}
 @media(max-width:1180px){.book{grid-template-columns:minmax(0,1fr)}.tocbtn{display:inline-flex}.toc{display:none;position:fixed;right:16px;top:60px;bottom:92px;width:min(360px,calc(100vw - 32px));z-index:35;max-height:none;box-shadow:0 18px 50px rgba(0,0,0,.25);background:var(--bg)}.book.tocopen .toc{display:flex}}
 @media(max-width:600px){.tres{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.mk span{display:none}.mk{padding:0 9px}.bkprog{margin-left:0;flex-basis:100%}}
+/* Tu cuenta en GitHub */
+#cloudsec h3{margin:22px 0 8px;font-size:1.02rem}
+#cloudsec .steps{counter-reset:st;padding:0;margin:8px 0 14px;list-style:none}
+#cloudsec .steps li{counter-increment:st;position:relative;padding:6px 0 6px 34px;line-height:1.5}
+#cloudsec .steps li::before{content:counter(st);position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:50%;background:var(--crim);color:#fff;font-size:.78rem;font-weight:700;display:grid;place-items:center}
+.cloudform{display:grid;gap:10px;max-width:460px}
+.cloudform .b1{justify-self:start}
+.cloudcard{margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.cloudcard h3{margin:0 0 2px!important}
+.mdt.wide{font-size:13px}
+.mdt.wide th,.mdt.wide td{padding:7px 8px;vertical-align:top}
+.mdt.wide th{font-size:12px;line-height:1.3}
 @media(prefers-reduced-motion:reduce){.seat{transition:none;animation:none}#view.enter{animation:none}.lib{transition:none}}
 </style>
 </head>
@@ -500,6 +512,12 @@ abbr.gl:focus-visible{outline:2px solid var(--acc);border-radius:3px}
 <script src="temas/tema-0-3-dinero-vivienda.js"></script>
 <script src="temas/tema-0-4-papeleo-derechos.js"></script>
 <script src="temas/tema-0-extra.js"></script>
+<script src="temas/tema-1.js"></script>
+<script src="temas/tema-1-a.js"></script>
+<script src="temas/tema-1-b.js"></script>
+<script src="temas/tema-1-c.js"></script>
+<script src="temas/tema-1-extra.js"></script>
+<script src="temas/tema-1-tests.js"></script>
 <script>
 {
 const B=[
@@ -690,7 +708,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const sOf=n=>st.s[n]||0;
 const SN=["Pendiente","Estudiando","Dominado"];
 const pill=n=>sOf(n)?`<span class="pill p${sOf(n)}">${SN[sOf(n)]}</span>`:"";
-const lbl=n=>n===0?"Tema 0":"Tema "+n;
+// Cada bloque numera sus temas desde 1 (Bloque I: 1, 2, 3…; Bloque II: 1, 2, 3…).
+// El número interno (n) no cambia, así no se pierde el progreso guardado.
+const locN=n=>{const x=byN(n);return !x||x.b.id==="0"?n:x.b.t.findIndex(y=>y[0]===n)+1};
+const lbl=n=>n===0?"Tema 0":"Tema "+locN(n);
+const lblF=n=>{const x=byN(n);return n===0||!x?"Tema 0":"Tema "+x.b.id+"."+locN(n)};
 
 const view=document.getElementById("view"),mainEl=document.getElementById("main"),nav=document.getElementById("nav"),tree=document.getElementById("tree"),side=document.getElementById("side");
 let ro=null;
@@ -702,7 +724,7 @@ function drawTree(){
     if(!items.length)return"";
     const open=q||cur.b===b.id?" open":"";
     const dn=b.t.filter(x=>sOf(x[0])===2).length;
-    return `<details${open}><summary><span class="dot" style="background:${b.c}"></span><span class="tn">${b.id==="0"?"Tema 0":b.id}. ${esc(b.name)}</span><span class="tc">${dn}/${b.t.length}</span></summary><div class="tl">${items.map(x=>`<a href="#tema-${x[0]}" class="${cur.v==="tema-"+x[0]?"on":""}"><b class="st${sOf(x[0])}" style="--c:${b.c}">${x[0]}</b><span>${esc(x[1])}</span></a>`).join("")}</div></details>`;
+    return `<details${open}><summary><span class="dot" style="background:${b.c}"></span><span class="tn">${b.id==="0"?"Tema 0":b.id}. ${esc(b.name)}</span><span class="tc">${dn}/${b.t.length}</span></summary><div class="tl">${items.map(x=>`<a href="#tema-${x[0]}" class="${cur.v==="tema-"+x[0]?"on":""}"><b class="st${sOf(x[0])}" style="--c:${b.c}">${locN(x[0])}</b><span>${esc(x[1])}</span></a>`).join("")}</div></details>`;
   }).join("");
 }
 function drawNav(){
@@ -792,8 +814,8 @@ function vPlan(){
   <p><strong>Señales de que vas demasiado rápido:</strong> te cuesta dormir, bajan tus notas o lo vives como una obligación. Si pasa, recorta a solo noticias durante un mes.</p><p><strong>Truco anti-abandono:</strong> si un tema te aburre, cámbialo por otro. El orden importa menos que seguir.</p></section>`;
 }
 function vIndex(){
-  return `<h1>Índice del temario</h1><p class="lead">El Tema 0 de vida adulta y 114 temas en 9 bloques. El contenido de cada tema está pendiente de redactar; cada página muestra ya qué incluirá.</p>
-  ${B.map(b=>{let lastG=null;return `<div class="blk"><h2><i style="background:${b.c}"></i>${b.id==="0"?"":b.k+". "}${esc(b.name)}</h2><div class="tl2">${b.t.map(x=>{let g="";if(x[3]&&x[3]!==lastG){lastG=x[3];g=`</div><p class="sg">${esc(x[3])}</p><div class="tl2">`}return g+`<a class="ti" href="#tema-${x[0]}"><b style="color:${b.c}">${x[0]}</b><strong>${esc(x[1])}${pill(x[0])}</strong><span>${esc(x[2])}</span></a>`}).join("")}</div></div>`}).join("")}
+  return `<h1>Índice del temario</h1><p class="lead">El Tema 0 de vida adulta y 114 temas en 9 bloques; cada bloque numera sus temas desde el 1. Ya están escritos el Tema 0 y el Tema 1 del Bloque I; el resto muestra qué incluirá.</p>
+  ${B.map(b=>{let lastG=null;return `<div class="blk"><h2><i style="background:${b.c}"></i>${b.id==="0"?"":b.k+". "}${esc(b.name)}</h2><div class="tl2">${b.t.map(x=>{let g="";if(x[3]&&x[3]!==lastG){lastG=x[3];g=`</div><p class="sg">${esc(x[3])}</p><div class="tl2">`}return g+`<a class="ti" href="#tema-${x[0]}"><b style="color:${b.c}">${locN(x[0])}</b><strong>${esc(x[1])}${pill(x[0])}</strong><span>${esc(x[2])}</span></a>`}).join("")}</div></div>`}).join("")}
   <section><h2>Cómo será cada tema</h2><div class="ck">${COMMON.map(g=>`<div class="grp"><h3>${g[0]}</h3><ul class="plain">${g[1].map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}<div class="grp"><h3>Reglas de estilo</h3><ul class="plain">${RULES.map(i=>`<li>${i}</li>`).join("")}</ul></div></div></section>`;
 }
 // ---------- Lector de contenido de los temas ----------
@@ -810,7 +832,7 @@ function md(src){
       const rows=[];while(i<L.length&&L[i].startsWith("|")){rows.push(L[i]);i++}
       const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
       const head=cells(rows[0]),body=rows.slice(2).map(cells);
-      out.push(`<div class="scroll"><table class="mdt"><thead><tr>${head.map(h=>`<th>${inl(h)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);continue;
+      out.push(`<div class="scroll"><table class="mdt${head.length>=6?" wide":""}"><thead><tr>${head.map(h=>`<th>${inl(h)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);continue;
     }
     if(isList(l)){
       const ord=/^\d+\. /.test(l),items=[];
@@ -830,22 +852,24 @@ const MK=[["l","Leído"],["s","Lo sé explicar"],["r","Repasar"],["d","Tengo dud
 const MKI={l:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',s:'<path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/>',r:'<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/>',d:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4M12 16.8v.1"/>',i:'<path d="M12 4.5v9.5M12 18.8v.2"/>'};
 const ico=(k,c="")=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MKI[k]||k}</svg>`;
 const HLC=[["y","Amarillo"],["g","Verde"],["b","Azul"],["p","Rosa"]];
-const bookParts=n=>n===0?A0:null;
-const apPos=code=>{for(let gi=0;gi<A0.length;gi++){const j=A0[gi][1].findIndex(it=>it[0]===code);if(j>=0)return [gi,j]}return null};
-function hasMk(code,k){if(k==="s"){const p=apPos(code);return !!(p&&st.c["a"+p[0]+"-"+p[1]])}return !!(st.mk[code]&&st.mk[code][k])}
+const bookParts=n=>n===0?A0:((TC(n)||{}).parts||null);
+const apPos=code=>{const n=+String(code).split(".")[0],P=bookParts(n);if(!P)return null;for(let gi=0;gi<P.length;gi++){const j=P[gi][1].findIndex(it=>it[0]===code);if(j>=0)return [gi,j,n]}return null};
+const sKey=p=>p[2]===0?"a"+p[0]+"-"+p[1]:"b"+p[2]+"-"+p[0]+"-"+p[1];
+const curN=()=>{const m=/^(?:tema|test)-(\d+)/.exec(cur.v||"");return m?+m[1]:0};
+function hasMk(code,k){if(k==="s"){const p=apPos(code);return !!(p&&st.c[sKey(p)])}return !!(st.mk[code]&&st.mk[code][k])}
 function setMk(code,k,on){
-  if(k==="s"){const p=apPos(code);if(p){const key="a"+p[0]+"-"+p[1];if(on)st.c[key]=1;else delete st.c[key]}if(on&&!hasMk(code,"l"))setMk(code,"l",true)}
+  if(k==="s"){const p=apPos(code);if(p){const key=sKey(p);if(on)st.c[key]=1;else delete st.c[key]}if(on&&!hasMk(code,"l"))setMk(code,"l",true)}
   else{const m=st.mk[code]=st.mk[code]||{};if(on)m[k]=1;else delete m[k];if(!Object.keys(m).length)delete st.mk[code]}
   save();updMarks(code);
 }
 const allAps=n=>(bookParts(n)||[]).flatMap(g=>g[1]);
-const capTitle=code=>{const p=apPos(code);return p?A0[p[0]][1][p[1]][1]:code};
+const capTitle=code=>{const p=apPos(code);return p?bookParts(p[2])[p[0]][1][p[1]][1]:code};
 function bookStats(n){const a=allAps(n);return {tot:a.length,l:a.filter(it=>hasMk(it[0],"l")).length,s:a.filter(it=>hasMk(it[0],"s")).length}}
 
 // ---------- Vistas ----------
 function vPortada(n){
   const C=TC(n),x=byN(n),aps=allAps(n);
-  return `<div class="portada" style="--g:${x.b.c}"><div class="pcov"><span class="pk">${x.b.id==="0"?"Antes de todo":esc(x.b.k+" · "+x.b.name)}</span><h1>${lbl(n)}<br>${esc(x.t)}</h1><p>${esc(x.d)}</p><span class="pmeta">${aps.length} apartados · ${(bookParts(n)||[]).length} bloques · datos de ${esc(C.actualizado)}</span></div>
+  return `<div class="portada" style="--g:${x.b.c}"><div class="pcov"><span class="pk">${x.b.id==="0"?"Antes de todo":esc(x.b.k+" · "+x.b.name)}</span><h1>${lbl(n)}<br>${esc(x.t)}</h1><p>${esc(x.d)}</p><span class="pmeta">${aps.length} apartados · ${(bookParts(n)||[]).length} partes · datos de ${esc(C.actualizado)}</span></div>
   <div class="md pmd">${md(C.intro)}</div>
   <div class="row" style="justify-content:flex-start;margin-top:18px"><button type="button" class="b1 bigb" data-book-start="${n}">Empezar a leer</button></div>
   <p class="ts">Esta presentación solo sale la primera vez. Después podrás volver a verla con el botón «Presentación».</p></div>`;
@@ -866,13 +890,13 @@ function vBook(n){
   const C=TC(n),parts=bookParts(n),all=allAps(n),S=bookStats(n),pos=st.pos[n];
   const first=all[0][0],showRes=pos&&pos.ap&&!(pos.ap===apId(first)&&pos.f<.05);
   const flat=all.map(it=>it[0]);
-  const body=parts.map((g,gi)=>`<section class="part" id="t${n}-g${gi}"><p class="partk">Bloque ${gi+1} de ${parts.length}</p><h2 class="partt">${esc(g[0])}</h2><p class="partd">${g[1].length} apartados · ${g[1].filter(it=>hasMk(it[0],"s")).length} sabes explicarlos</p></section>
+  const body=parts.map((g,gi)=>`<section class="part" id="t${n}-g${gi}"><p class="partk">Parte ${gi+1} de ${parts.length}</p><h2 class="partt">${esc(g[0])}</h2><p class="partd">${g[1].length} apartados · ${g[1].filter(it=>hasMk(it[0],"s")).length} sabes explicarlos</p></section>
   ${g[1].map(it=>{const code=it[0],i=flat.indexOf(code),pv=flat[i-1],nx=flat[i+1];return `<article class="cap" id="${apId(code)}" data-ap="${code}">
     <header class="caph"><span class="capn">${code}</span><h3>${esc(it[1])}</h3><p class="caps">${esc(it[2])}</p>
     <div class="marks" role="group" aria-label="Marcas del apartado ${code}">${MK.map(([k,l])=>`<button type="button" class="mk mk-${k}${hasMk(code,k)?" on":""}" data-mk="${k}" data-code="${code}" aria-pressed="${hasMk(code,k)}" title="${l}">${ico(k)}<span>${l}</span></button>`).join("")}</div></header>
     <div class="md bmd" data-code="${code}">${md(C.ap[code])}</div><div class="capend" data-end="${code}" aria-hidden="true"></div>
     <nav class="capnav">${pv?`<a href="#tema-${n}" data-goap="${apId(pv)}">← ${pv} ${esc(capTitle(pv))}</a>`:"<span></span>"}${nx?`<a href="#tema-${n}" data-goap="${apId(nx)}">${nx} ${esc(capTitle(nx))} →</a>`:""}</nav></article>`}).join("")}
-  ${C.tests&&C.tests[gi]?(()=>{const r=st.tests[n+"-"+gi];return `<div class="testcard"><div><span class="pk">Test del bloque ${gi+1}</span><strong>${esc(g[0])}</strong><span>${C.tests[gi][1].length} preguntas con explicación${r?` · Tu mejor resultado: ${r.best} de ${C.tests[gi][1].length}`:""}</span></div><a class="b1" href="#test-${n}-${gi}">${r?"Repetir el test":"Hacer el test"}</a></div>`})():""}`).join("");
+  ${C.tests&&C.tests[gi]?(()=>{const r=st.tests[n+"-"+gi];return `<div class="testcard"><div><span class="pk">Test de la parte ${gi+1}</span><strong>${esc(g[0])}</strong><span>${C.tests[gi][1].length} preguntas con explicación${r?` · Tu mejor resultado: ${r.best} de ${C.tests[gi][1].length}`:""}</span></div><a class="b1" href="#test-${n}-${gi}">${r?"Repetir el test":"Hacer el test"}</a></div>`})():""}`).join("");
   return `<div class="bktools"><button type="button" class="sm" data-book-intro="${n}">Presentación</button><button type="button" class="sm tocbtn" data-toc-toggle="1">Índice</button><button type="button" class="sm" data-book-pdf="${n}">Exportar libro en PDF</button><span class="bkprog" id="bkprog">${S.l} de ${S.tot} leídos · ${S.s} sé explicar</span></div>
   ${showRes?`<button type="button" class="resume" data-resume="${n}">${ico("r")}<span>Seguir leyendo en <b>${esc(pos.ap.replace("ap-","").replace("-","."))} ${esc(capTitle(pos.ap.replace("ap-","").replace("-",".")))}</b></span><em>${Math.round(pos.f*100)} %</em></button>`:""}
   <div class="book" id="book" data-n="${n}"><div class="bkmain">${body}</div>${tocAside(n)}</div>`;
@@ -882,14 +906,14 @@ function tocAside(n){
   ${bookUI.tab==="i"?`<div class="tocf">${[["all","Todos"],["nl","Sin leer"],["s","Sé explicar"],["r","Repasar"],["d","Dudas"],["i","Importantes"]].map(([k,l])=>`<button type="button" data-tocf="${k}" class="${bookUI.filter===k?"on":""}">${l}</button>`).join("")}</div>`:""}
   <div class="tocl" id="tocl">${tocHtml(n)}</div></aside>`;
 }
-function vT0Extras(C){
-  const have=new Set((st.cards[0]||[]).map(c=>c.q)),missing=C.tarjetas.filter(t=>!have.has(t[0])).length;
+function vT0Extras(C,n=0){
+  const have=new Set((st.cards[n]||[]).map(c=>c.q)),missing=C.tarjetas.filter(t=>!have.has(t[0])).length;
   return `<section id="t0-res" class="xsec"><h2>Resumen en 5 puntos</h2><ol class="plain">${C.resumen.map(r=>`<li>${md(r).replace(/^<p>|<\/p>$/g,"")}</li>`).join("")}</ol></section>
   <section id="t0-glos"><h2>Glosario</h2><dl class="glos">${C.glosario.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>
   <section id="t0-quiz"><h2>Autoevaluación (${C.preguntas.length} preguntas)</h2><p>Responde de memoria, en voz alta o por escrito, y después abre la respuesta.</p><div class="row" style="justify-content:flex-start"><button type="button" class="sm" data-quizall="1">Ver todas las respuestas</button><button type="button" class="sm" data-quizall="0">Ocultarlas</button></div>
   <ol class="quiz">${C.preguntas.map(([q,a])=>`<li><details class="qz"><summary>${esc(q)}</summary><p>${esc(a)}</p></details></li>`).join("")}</ol></section>
   <section id="t0-cards"><h2>Tarjetas de memoria (${C.tarjetas.length})</h2><p>Añádelas a tu repaso y la app te las irá preguntando con repaso espaciado, junto a las tuyas.</p>
-  <div class="row" style="justify-content:flex-start">${missing?`<button type="button" class="b1" data-t0cards="1">Añadir ${missing===C.tarjetas.length?"las "+missing:missing+" que faltan"} a mi repaso</button>`:`<span class="note" style="margin:0">Ya están todas en tu repaso.</span><a class="b2" href="#repaso" style="text-decoration:none;display:inline-flex;align-items:center">Ir al repaso</a>`}</div>
+  <div class="row" style="justify-content:flex-start">${missing?`<button type="button" class="b1" data-t0cards="${n}">Añadir ${missing===C.tarjetas.length?"las "+missing:missing+" que faltan"} a mi repaso</button>`:`<span class="note" style="margin:0">Ya están todas en tu repaso.</span><a class="b2" href="#repaso" style="text-decoration:none;display:inline-flex;align-items:center">Ir al repaso</a>`}</div>
   <div class="fcgrid">${C.tarjetas.map(([q,a])=>`<details class="fcs"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>
   <section id="t0-caso" class="md"><h2>Caso práctico «Si fueras presidente»</h2>${md(C.caso)}</section>
   <section id="t0-rec" class="md"><h2>Recursos y fuentes</h2>${md(C.recursos)}<h4>Avisos</h4>${md(C.avisos)}</section>`;
@@ -932,7 +956,7 @@ function chkTransform(md){
       let sol="";const ems=[...li.querySelectorAll("em")],last=ems[ems.length-1];
       if(last&&/^\(.*\)$/.test(last.textContent.trim())){sol=last.textContent.trim().replace(/^\(|\)$/g,"").replace(/^Soluci[oó]n:\s*/,"");last.remove()}
       const q=li.textContent.trim();
-      const done=(st.cards[0]||[]).some(c=>c.q===q);
+      const done=(st.cards[curN()]||[]).some(c=>c.q===q);
       const row=document.createElement("div");row.className="cha";
       row.innerHTML=(sol?`<button type="button" class="sm" data-chk-show="1" data-nohl="1">Ver solución</button>`:"")+`<button type="button" class="sm" data-chk-card="1" data-nohl="1" ${done?"disabled":""}>${done?"Ya está en tus tarjetas":"Añadir a mis tarjetas"}</button>`+(sol?`<p class="chs" hidden></p>`:"");
       if(sol)row.querySelector(".chs").textContent=sol;
@@ -943,14 +967,14 @@ function chkTransform(md){
 }
 
 // ---------- Glosario emergente ----------
-let GLT=null;
+const GLT={};
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 function glossTerms(n){
-  if(GLT)return GLT;const C=TC(n)||{},seen=new Set(),list=[];
-  for(const [t,d] of [...(C.terminos||[]),...(C.glosario||[])]){if(/\//.test(t))continue;const k=t.toLowerCase();if(seen.has(k))continue;seen.add(k);list.push([t,d])}
+  if(GLT[n])return GLT[n];const C=TC(n)||{},seen=new Set(),list=[];
+  for(const [t,d] of (C.soloTerminos?(C.terminos||[]):[...(C.terminos||[]),...(C.glosario||[])])){if(/\//.test(t))continue;const k=t.toLowerCase();if(seen.has(k))continue;seen.add(k);list.push([t,d])}
   list.sort((a,b)=>b[0].length-a[0].length);
-  GLT=list.map(([t,d])=>({t,d,re:new RegExp(`(?<![\\p{L}\\p{N}@])${escRe(t)}(?![\\p{L}\\p{N}])`,(t.replace(/[^A-ZÁÉÍÓÚÑ]/g,"").length>=2?"u":"iu"))}));
-  return GLT;
+  GLT[n]=list.map(([t,d])=>({t,d,re:new RegExp(`(?<![\\p{L}\\p{N}@])${escRe(t)}(?![\\p{L}\\p{N}])`,(t.replace(/[^A-ZÁÉÍÓÚÑ]/g,"").length>=2?"u":"iu"))}));
+  return GLT[n];
 }
 function glossWrap(md,n){
   for(const g of glossTerms(n)){
@@ -1066,7 +1090,7 @@ view.addEventListener("click",e=>{
   const tt=t.closest("[data-toctab]");if(tt){bookUI.tab=tt.dataset.toctab;const n=+document.getElementById("book").dataset.n;const tmp=document.createElement("div");tmp.innerHTML=tocAside(n);document.getElementById("toc").replaceWith(tmp.firstElementChild);bookScroll(true);return}
   const tf=t.closest("[data-tocf]");if(tf){bookUI.filter=tf.dataset.tocf;document.querySelectorAll("[data-tocf]").forEach(x=>x.classList.toggle("on",x===tf));const n=+document.getElementById("book").dataset.n;document.getElementById("tocl").innerHTML=tocHtml(n);bookScroll(true);return}
   const cs=t.closest("[data-chk-show]");if(cs){const p=cs.parentElement.querySelector(".chs");p.hidden=!p.hidden;cs.textContent=p.hidden?"Ver solución":"Ocultar solución";return}
-  const cc=t.closest("[data-chk-card]");if(cc){const row=cc.parentElement,code=row.closest(".cap")?.dataset.ap||"";const arr=st.cards[0]=st.cards[0]||[];if(!arr.some(c=>c.q===row.dataset.q)){arr.push({id:uid(),q:row.dataset.q,a:row.dataset.a||("Repasa el apartado "+code+" "+capTitle(code)),due:today(),iv:0,ef:2.5});save()}cc.disabled=true;cc.textContent="Ya está en tus tarjetas";toast("Añadida a tus tarjetas de memoria.");return}
+  const cc=t.closest("[data-chk-card]");if(cc){const row=cc.parentElement,code=row.closest(".cap")?.dataset.ap||"";const cn=curN(),arr=st.cards[cn]=st.cards[cn]||[];if(!arr.some(c=>c.q===row.dataset.q)){arr.push({id:uid(),q:row.dataset.q,a:row.dataset.a||("Repasa el apartado "+code+" "+capTitle(code)),due:today(),iv:0,ef:2.5});save()}cc.disabled=true;cc.textContent="Ya está en tus tarjetas";toast("Añadida a tus tarjetas de memoria.");return}
   const bp=t.closest("[data-book-pdf]");if(bp){exportBookDialog(+bp.dataset.bookPdf);return}
 });
 
@@ -1077,12 +1101,12 @@ function vTest(n,gi){
   const C=TC(n);if(!C||!C.tests||!C.tests[gi])return vHome();
   const [name,qs]=C.tests[gi],key=n+"-"+gi;
   if(!tst||tst.key!==key)tst={key,n,gi,order:shuf(qs.map((_,i)=>i)),perm:qs.map(q=>shuf(q.o.map((_,i)=>i))),i:0,ans:{},shown:false};
-  const head=`<div class="thead"><a href="#tema-${n}" class="tback">← Volver al ${lbl(n)}</a><span class="pk">Test del bloque ${gi+1}</span><h1>${esc(name)}</h1></div>`;
+  const head=`<div class="thead"><a href="#tema-${n}" class="tback">← Volver al ${lbl(n)}</a><span class="pk">Test de la parte ${gi+1}</span><h1>${esc(name)}</h1></div>`;
   if(tst.i>=qs.length){
     const ok=tst.order.filter(qi=>tst.ans[qi]===qs[qi].c).length,prev=st.tests[key];
     if(!tst.saved){st.tests[key]={best:Math.max(ok,prev?prev.best:0),last:ok,d:Date.now()};save();tst.saved=1}
     const bad=tst.order.filter(qi=>tst.ans[qi]!==qs[qi].c);
-    return head+`<div class="tres"><div class="tscore"><b>${ok}</b><span>de ${qs.length}</span></div><div><h2>${ok===qs.length?"¡Perfecto!":ok>=qs.length*.75?"Muy bien":ok>=qs.length/2?"Aprobado, pero repasa los fallos":"Toca repasar este bloque"}</h2><p>Tu mejor resultado: ${st.tests[key].best} de ${qs.length}.</p>
+    return head+`<div class="tres"><div class="tscore"><b>${ok}</b><span>de ${qs.length}</span></div><div><h2>${ok===qs.length?"¡Perfecto!":ok>=qs.length*.75?"Muy bien":ok>=qs.length/2?"Aprobado, pero repasa los fallos":"Toca repasar esta parte"}</h2><p>Tu mejor resultado: ${st.tests[key].best} de ${qs.length}.</p>
     <div class="row" style="justify-content:flex-start">${bad.length?`<button type="button" class="b1" data-tbad="1">Añadir los ${bad.length} fallos a mis tarjetas</button>`:""}<button type="button" class="b2" data-tagain="1">Repetir el test</button><a class="b2" href="#tema-${n}" style="text-decoration:none;display:inline-flex;align-items:center">Volver al tema</a></div></div></div>
     ${bad.length?`<section><h2>Repasa tus fallos</h2>${bad.map(qi=>{const q=qs[qi];return `<div class="tfail"><p class="tq2">${esc(q.q)}</p><p><span class="tko">Tu respuesta:</span> ${esc(q.o[tst.ans[qi]])}</p><p><span class="tok">Correcta:</span> ${esc(q.o[q.c])}</p><p class="ts">${esc(q.e)}</p></div>`}).join("")}</section>`:""}`;
   }
@@ -1108,10 +1132,10 @@ document.addEventListener("keydown",e=>{
 function bookHtml(n,o){
   const C=TC(n),parts=bookParts(n),x=byN(n),fecha=new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
   const wrap=document.createElement("div");
-  wrap.innerHTML=`<section class="cover"><p class="ck">Temario Presidencia</p><h1>${lbl(n)}<br>${esc(x.t)}</h1><p class="cs">${esc(x.d)}</p><p class="cd">Exportado el ${fecha} · datos de ${esc(C.actualizado)}</p></section>
-  <section class="toc"><h2>Índice</h2>${parts.map((g,gi)=>`<p class="tp">Bloque ${gi+1}. ${esc(g[0])}</p>${g[1].map(it=>`<p class="ti">${it[0]} ${esc(it[1])}${o.marks?" "+MK.filter(([k])=>hasMk(it[0],k)).map(([,l])=>`<span class="mk">${l}</span>`).join(""):""}</p>`).join("")}`).join("")}</section>
+  wrap.innerHTML=`<section class="cover"><p class="ck">Temario Presidencia${x.b.id==="0"?"":" · "+esc(x.b.k+". "+x.b.name)}</p><h1>${lbl(n)}<br>${esc(x.t)}</h1><p class="cs">${esc(x.d)}</p><p class="cd">Exportado el ${fecha} · datos de ${esc(C.actualizado)}</p></section>
+  <section class="toc"><h2>Índice</h2>${parts.map((g,gi)=>`<p class="tp">Parte ${gi+1}. ${esc(g[0])}</p>${g[1].map(it=>`<p class="ti">${it[0]} ${esc(it[1])}${o.marks?" "+MK.filter(([k])=>hasMk(it[0],k)).map(([,l])=>`<span class="mk">${l}</span>`).join(""):""}</p>`).join("")}`).join("")}</section>
   ${o.intro?`<section class="part"><h2>Presentación</h2><div class="md">${md(C.intro)}</div></section>`:""}
-  ${parts.map((g,gi)=>`<section class="part"><p class="pk">Bloque ${gi+1}</p><h2>${esc(g[0])}</h2>${g[1].map(it=>`<article class="cap"><h3><span>${it[0]}</span> ${esc(it[1])}</h3>${o.marks&&MK.some(([k])=>hasMk(it[0],k))?`<p class="mks">${MK.filter(([k])=>hasMk(it[0],k)).map(([,l])=>`<span class="mk">${l}</span>`).join("")}</p>`:""}<div class="md bmd" data-code="${it[0]}">${md(C.ap[it[0]])}</div></article>`).join("")}</section>`).join("")}
+  ${parts.map((g,gi)=>`<section class="part"><p class="pk">Parte ${gi+1}</p><h2>${esc(g[0])}</h2>${g[1].map(it=>`<article class="cap"><h3><span>${it[0]}</span> ${esc(it[1])}</h3>${o.marks&&MK.some(([k])=>hasMk(it[0],k))?`<p class="mks">${MK.filter(([k])=>hasMk(it[0],k)).map(([,l])=>`<span class="mk">${l}</span>`).join("")}</p>`:""}<div class="md bmd" data-code="${it[0]}">${md(C.ap[it[0]])}</div></article>`).join("")}</section>`).join("")}
   ${o.extras?`<section class="part"><h2>Resumen, glosario y autoevaluación</h2><h3>Resumen en 5 puntos</h3><ol>${C.resumen.map(r=>`<li>${md(r).replace(/^<p>|<\/p>$/g,"")}</li>`).join("")}</ol><h3>Glosario</h3>${C.glosario.map(([t,d])=>`<p><b>${esc(t)}:</b> ${esc(d)}</p>`).join("")}<h3>Autoevaluación</h3><ol>${C.preguntas.map(([q,a])=>`<li><b>${esc(q)}</b><br>${esc(a)}</li>`).join("")}</ol><h3>Caso práctico</h3><div class="md">${md(C.caso)}</div></section>`:""}`;
   for(const m of wrap.querySelectorAll(".bmd"))chkTransform(m);
   if(o.hl)for(const h of st.hl[n]||[]){const m=wrap.querySelector(`.bmd[data-code="${h.ap}"]`);if(m)applyHl(m,h)}
@@ -1131,7 +1155,7 @@ function exportBookDialog(n){
   o.addEventListener("click",async ev=>{const b=ev.target.closest("[data-u]");if(!b)return;if(b.dataset.u==="no"){closeOv();return}
     o.querySelectorAll("button").forEach(x=>x.disabled=true);b.textContent="Preparando…";
     try{const html=bookHtml(n,{hl:o.querySelector("#bxh").checked,marks:o.querySelector("#bxm").checked,intro:o.querySelector("#bxi").checked,extras:o.querySelector("#bxe").checked});
-      const r=await API.exportHtml({title:lbl(n)+". "+byN(n).t,file:"Temario Presidencia - "+lbl(n)+" "+byN(n).t,html});closeOv();
+      const r=await API.exportHtml({title:lblF(n)+". "+byN(n).t,file:"Temario Presidencia - "+lblF(n)+" "+byN(n).t,html});closeOv();
       if(r){const v=overlay(`<span class="k">Hecho</span><h2>Libro guardado</h2><p style="word-break:break-all">${esc(r)}</p><div class="row"><button type="button" class="b2" data-u="no">Cerrar</button><button type="button" class="b1" data-u="show">Mostrar en la carpeta</button></div>`);v.addEventListener("click",e2=>{const u=e2.target.closest("[data-u]");if(!u)return;if(u.dataset.u==="show")API.showFile(r);closeOv()})}}
     catch(err){closeOv();toast("No se pudo exportar: "+err.message)}});
 }
@@ -1144,7 +1168,7 @@ function vTema(n){
   const TCn=TC(n);
   if(TCn&&bookParts(n)){
     if(!st.seen[n])return vPortada(n);
-    body=vBook(n)+(n===0?vT0Extras(TCn):"");
+    body=vBook(n)+(TCn.resumen?vT0Extras(TCn,n):"");
   }else{
     let c=0;
     body=`<div class="note">El contenido de este tema está pendiente de redactar. Aquí ves la estructura que tendrá.${SENS.includes(n)?" Es un tema sensible: presentará todas las posturas con respeto y distinguirá hechos de interpretaciones.":""}</div>
@@ -1159,12 +1183,13 @@ function vTema(n){
   ${cards.length?`<div class="row" style="justify-content:flex-start;margin-top:12px"><button type="button" class="b2" data-card-study="${n}">Repasar las tarjetas de este tema</button></div>`:""}</section>
   <section><h2>Explícalo sin mirar</h2><p>Cierra los apuntes y explica el tema como si se lo contaras a alguien que no sabe nada. Después compara y apunta lo que olvidaste: ahí está lo que debes repasar.</p><textarea data-fey="${n}" placeholder="Mi explicación con mis palabras…">${esc(st.fey[n]||"")}</textarea></section>`;
   return head+body+study+`<section><h2>Tus notas</h2><textarea id="nota" data-note="${n}" placeholder="Apunta ideas, dudas o preguntas sobre este tema…">${esc(st.n[n]||"")}</textarea><p class="ts">Para apuntes largos usa la <a href="#" data-lib-open="1">Libreta</a> (Ctrl+L): puedes vincular una página a este tema.</p></section>
-  <section><h2>Otros temas del bloque</h2><div class="chips">${x.b.t.map(y=>`<a href="#tema-${y[0]}" class="${y[0]===n?"on":""}">${y[0]}. ${esc(y[1])}</a>`).join("")}</div></section>
-  <div class="pn">${i>0?`<a href="#tema-${pv.n}">← ${lbl(pv.n)}. ${esc(pv.t)}</a>`:"<span></span>"}${nx?`<a href="#tema-${nx.n}">${lbl(nx.n)}. ${esc(nx.t)} →</a>`:""}</div>`;
+  <section><h2>Otros temas del bloque</h2><div class="chips">${x.b.t.map(y=>`<a href="#tema-${y[0]}" class="${y[0]===n?"on":""}">${locN(y[0])}. ${esc(y[1])}</a>`).join("")}</div></section>
+  <div class="pn">${i>0?`<a href="#tema-${pv.n}">← ${lblF(pv.n)}. ${esc(pv.t)}</a>`:"<span></span>"}${nx?`<a href="#tema-${nx.n}">${lblF(nx.n)}. ${esc(nx.t)} →</a>`:""}</div>`;
 }
 
 // ---------- Novedades (cambiar en cada versión, junto con package.json y CHANGELOG.txt) ----------
 const NOVEDADES=[
+["2.5.0","Tu cuenta y el Tema 1 del Bloque I",["Tu usuario: la app te pide un nombre y puedes guardar tu progreso en GitHub. Cualquiera puede descargarlo, pero solo tú puedes cambiarlo, con tu contraseña","Recupera tu progreso en otro ordenador desde Ajustes › Tu cuenta, o mira el de otro usuario","Bloque I · Tema 1, «Política, poder y democracia», completo como libro: 32 apartados en 9 partes, con datos de noviembre de 2026","9 tests de 12 preguntas, 52 términos de glosario, 20 preguntas de autoevaluación, 30 tarjetas y un caso práctico","Cada bloque numera sus temas desde el 1: Bloque I, temas 1 a 15; Bloque II, temas 1 a 22, y así todos","Dentro de un tema, las agrupaciones se llaman ahora «partes» para no confundirlas con los bloques"]],
 ["2.4.0","El Tema 0 se lee como un libro",["La presentación del tema sale solo la primera vez; después, el tema es un texto seguido con un capítulo por apartado","Varias marcas en cada apartado: Leído (se pone sola al terminarlo), Lo sé explicar, Repasar, Tengo dudas e Importante","Índice lateral con las marcas, filtros por marca y el apartado en el que estás resaltado","Al volver a un tema, te ofrece seguir en el apartado y la altura exactos donde lo dejaste","Subrayados en cuatro colores con notas al margen, y una pestaña con todos tus subrayados","Las palabras clave muestran su definición al pasar el ratón","«Comprueba que lo entiendes» interactivo: solución oculta y botón para llevar la pregunta a tus tarjetas","Un test de 12 preguntas al final de cada bloque, con explicación de cada respuesta y tu mejor resultado","Exportar el tema entero como libro en PDF, con portada, índice, tus subrayados y tus marcas"]],
 ["2.3.1","Bancadas sin mezclas",["Cada bloque ocupa ahora una cuña continua del hemiciclo en todas las filas: ya no se cuela ningún escaño de un bloque vecino"]],
 ["2.3.0","Nuevo diseño",["El hemiciclo es ahora como el de un parlamento de verdad: filas alineadas con la misma separación entre escaños, un escaño por tema (se ajusta solo si cambia el número de temas) y cada bloque en su bancada","Al pasar por un escaño ves su tema, su bloque y su estado","Bloques presentados como grupos parlamentarios, con sus escaños y su progreso","Nuevo diseño: tapicería granate y detalles en latón, menú lateral más limpio con el progreso de cada bloque","Los temas se leen en Literata, una letra pensada para textos largos"]],
@@ -1197,7 +1222,7 @@ function vAjustes(){
   <div class="row" style="justify-content:flex-start;align-items:center"><label class="ts" for="pw">Estudio (min)</label><input class="f" id="pw" type="number" min="1" max="90" value="${st.cfg.work}" style="width:6em"><label class="ts" for="pb">Descanso (min)</label><input class="f" id="pb" type="number" min="1" max="90" value="${st.cfg.brk}" style="width:6em"></div></section>
   <section><h2>Atajos de teclado</h2><ul class="plain"><li><kbd>Ctrl</kbd> + <kbd>L</kbd> abrir o cerrar la libreta</li><li><kbd>Ctrl</kbd> + <kbd>D</kbd> guardar un marcador aquí</li><li><kbd>Ctrl</kbd> + <kbd>K</kbd> buscar temas y acciones</li><li><kbd>Ctrl</kbd> + <kbd>T</kbd> nueva pestaña · <kbd>Ctrl</kbd> + <kbd>W</kbd> cerrarla · <kbd>Ctrl</kbd> + <kbd>Tab</kbd> cambiar</li><li><kbd>Ctrl</kbd> + clic en un enlace lo abre en pestaña nueva</li><li><kbd>Ctrl</kbd> + <kbd>E</kbd> exportar · <kbd>Ctrl</kbd> + <kbd>P</kbd> imprimir · <kbd>Ctrl</kbd> + <kbd>+</kbd>/<kbd>−</kbd> tamaño del texto</li><li><kbd>Alt</kbd> + <kbd>←</kbd>/<kbd>→</kbd> atrás y adelante</li><li>En el repaso: <kbd>Espacio</kbd> muestra la respuesta y <kbd>1</kbd>–<kbd>4</kbd> la puntúan</li></ul></section>
   <section><h2>Novedades</h2>${NOVEDADES.map(n=>`<div class="nov"><h3>Versión ${esc(n[0])}<span>${esc(n[1])}</span></h3><ul class="plain">${n[2].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</section>
-  <section><h2>Tus datos</h2><p>Tu progreso, casillas, notas, tarjetas, marcadores y libreta se guardan en este ordenador, aparte del programa. Al actualizar no se pierden. Guarda una copia de vez en cuando por si cambias de ordenador.</p><div class="row" style="justify-content:flex-start"><button type="button" class="b1" data-act="export">${API?"Guardar copia de seguridad":"Copiar copia de seguridad"}</button>${API?`<button type="button" class="b2" data-act="import">Recuperar una copia</button>`:""}<button type="button" class="b2" data-act="reset">Borrar todo mi progreso</button></div></section>`;
+  <section><h2>Tus datos</h2><p>Tu progreso, casillas, notas, tarjetas, marcadores y libreta se guardan en este ordenador, aparte del programa. Al actualizar no se pierden. Guarda una copia de vez en cuando por si cambias de ordenador.</p><div class="row" style="justify-content:flex-start"><button type="button" class="b1" data-act="export">${API?"Guardar copia de seguridad":"Copiar copia de seguridad"}</button>${API?`<button type="button" class="b2" data-act="import">Recuperar una copia</button>`:""}<button type="button" class="b2" data-act="reset">Borrar todo mi progreso</button></div></section>${API?`<section id="cloudsec"></section>`:""}`;
 }
 const updBar=document.getElementById("updbar");
 function setBar(html){updBar.innerHTML=html;updBar.hidden=!html}
@@ -1313,7 +1338,7 @@ const dueRevs=()=>Object.keys(st.rev).filter(n=>st.rev[n].due<=today()).map(Numb
 const allCards=()=>{const o=[];for(const n in st.cards)for(const c of st.cards[n])o.push([+n,c]);return o};
 const dueCards=f=>allCards().filter(([n,c])=>c.due<=today()&&(f==null||n===f));
 function streak(){let d=today(),k=0;if(!st.log[dayKey(d)])d--;while(st.log[dayKey(d)]){k++;d--}return k}
-const pageTitle=h=>{const m=/^tema-(\d+)$/.exec(h);if(m&&byN(+m[1]))return lbl(+m[1])+". "+byN(+m[1]).t;const mt=/^test-(\d+)-(\d+)$/.exec(h);if(mt){const C=TC(+mt[1]);if(C&&C.tests&&C.tests[+mt[2]])return "Test: "+C.tests[+mt[2]][0]}return {"plan-0":"Plan 0","indice":"Índice del temario","ajustes":"Ajustes y novedades","estudio":"Mi estudio","repaso":"Repaso","marcadores":"Marcadores"}[h]||"Inicio"};
+const pageTitle=h=>{const m=/^tema-(\d+)$/.exec(h);if(m&&byN(+m[1]))return lblF(+m[1])+". "+byN(+m[1]).t;const mt=/^test-(\d+)-(\d+)$/.exec(h);if(mt){const C=TC(+mt[1]);if(C&&C.tests&&C.tests[+mt[2]])return "Test: "+C.tests[+mt[2]][0]}return {"plan-0":"Plan 0","indice":"Índice del temario","ajustes":"Ajustes y novedades","estudio":"Mi estudio","repaso":"Repaso","marcadores":"Marcadores"}[h]||"Inicio"};
 function sectionHere(){let t="";for(const h of view.querySelectorAll("h2")){if(h.offsetTop-mainEl.offsetTop<=mainEl.scrollTop+90)t=h.textContent;else break}return t}
 
 // Continuar donde lo dejaste
@@ -1371,16 +1396,16 @@ function vRepaso(){
     const [n,id]=sess.q[sess.i],c=findCard(n,id);
     if(!c){sess.i++;return vRepaso()}
     const x=byN(n);
-    h+=`<div class="fc"><span class="ts">Tarjeta ${sess.i+1} de ${sess.q.length} · ${lbl(n)}. ${esc(x.t)}</span><div class="q">${esc(c.q)}</div>
+    h+=`<div class="fc"><span class="ts">Tarjeta ${sess.i+1} de ${sess.q.length} · ${lblF(n)}. ${esc(x.t)}</span><div class="q">${esc(c.q)}</div>
     ${sess.shown?`<div class="notes" style="white-space:pre-wrap">${esc(c.a)}</div><p class="ts">¿Qué tal la has recordado?</p><div class="rate"><button type="button" data-rate="0">Otra vez</button><button type="button" data-rate="1">Difícil</button><button type="button" data-rate="2">Bien</button><button type="button" data-rate="3">Fácil</button></div>`
     :`<textarea id="try" placeholder="Intenta responder de memoria antes de mirar (opcional)" style="min-height:90px;margin:0"></textarea><div class="row"><button type="button" class="b3" data-sess="stop">Terminar</button><button type="button" class="b1" data-sess="show">Mostrar respuesta</button></div>`}</div>`;
     return h;
   }
   if(sess&&sess.q.length){h+=`<div class="fc"><div class="q">Sesión terminada</div><p>Has repasado ${sess.q.length} tarjetas: ${sess.ok} bien a la primera${sess.again?` y ${sess.again} para volver a ver`:""}.</p><div class="row" style="justify-content:flex-start"><button type="button" class="b2" data-sess="close">Volver</button></div></div>`;return h}
-  h+=`<section><h2>Tarjetas para hoy${sessFilter!=null?` · ${lbl(sessFilter)}`:""}</h2>
+  h+=`<section><h2>Tarjetas para hoy${sessFilter!=null?` · ${lblF(sessFilter)}`:""}</h2>
   <p>${dc.length?`Tienes ${dc.length} tarjeta${dc.length>1?"s":""} pendiente${dc.length>1?"s":""}.${sessFilter==null?" Salen mezcladas de varios temas: intercalar ayuda a distinguir conceptos.":""}`:"No te toca repasar ninguna tarjeta hoy."} ${allCards().length?"":"Crea tarjetas en la página de cada tema, en «Tus tarjetas de memoria»."}</p>
   <div class="row" style="justify-content:flex-start">${dc.length?`<button type="button" class="b1" data-sess="due">Empezar repaso (${dc.length})</button>`:""}${allCards().length>1?`<button type="button" class="b2" data-sess="mix">Sesión mixta: 10 al azar</button>`:""}${sessFilter!=null?`<button type="button" class="b2" data-sess="all">Ver todos los temas</button>`:""}</div></section>
-  <section><h2>Temas que toca repasar</h2>${revs.length?revs.map(n=>`<div class="bmk"><div><a href="#tema-${n}"><strong>${lbl(n)}. ${esc(byN(n).t)}</strong></a><div class="ts">Repaso ${st.rev[n].s+1}. Vuelve a explicarlo sin mirar y comprueba lo que olvidaste.</div></div><div class="row" style="margin:0"><button type="button" class="sm" data-rev-hard="${n}">Me costó</button><button type="button" class="sm pri" data-rev-ok="${n}">Repasado</button></div></div>`).join(""):`<p>Ningún tema pendiente de repaso hoy. Cuando marques un tema como «Dominado», te lo propondré a 1, 3, 7, 21 y 60 días.</p>`}</section>`;
+  <section><h2>Temas que toca repasar</h2>${revs.length?revs.map(n=>`<div class="bmk"><div><a href="#tema-${n}"><strong>${lblF(n)}. ${esc(byN(n).t)}</strong></a><div class="ts">Repaso ${st.rev[n].s+1}. Vuelve a explicarlo sin mirar y comprueba lo que olvidaste.</div></div><div class="row" style="margin:0"><button type="button" class="sm" data-rev-hard="${n}">Me costó</button><button type="button" class="sm pri" data-rev-ok="${n}">Repasado</button></div></div>`).join(""):`<p>Ningún tema pendiente de repaso hoy. Cuando marques un tema como «Dominado», te lo propondré a 1, 3, 7, 21 y 60 días.</p>`}</section>`;
   return h;
 }
 
@@ -1434,10 +1459,10 @@ function renderLib(){
   libEl.innerHTML=`<div class="libin"><div class="libhead"><strong style="font-family:Sora,sans-serif;font-size:18px;margin-right:auto">Libreta</strong>
   ${SOLO?(API?`<label class="ts" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="libtop" ${st.cfg.libTop?"checked":""}> Siempre encima</label>`:"")
   :`${API?`<button type="button" class="sm" data-lib="win" title="Abrir la libreta en su propia ventana">Abrir en ventana</button>`:""}<button type="button" class="sm" data-lib="close" title="Cerrar (Esc)">Cerrar</button>`}</div>
-  <div class="libhead"><select id="libsel" aria-label="Página de la libreta">${pages.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.title||"Sin título")}${x.tema!=null?" · "+lbl(x.tema):""}</option>`).join("")}</select><button type="button" class="sm" data-lib="new">Nueva página</button><button type="button" class="sm" data-lib="del">Borrar</button></div>
+  <div class="libhead"><select id="libsel" aria-label="Página de la libreta">${pages.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.title||"Sin título")}${x.tema!=null?" · "+lblF(x.tema):""}</option>`).join("")}</select><button type="button" class="sm" data-lib="new">Nueva página</button><button type="button" class="sm" data-lib="del">Borrar</button></div>
   <input class="libtitle" id="libtitle" value="${esc(p.title)}" placeholder="Título de la página" aria-label="Título de la página">
   <textarea class="libbody" id="libbody" placeholder="Escribe aquí tus apuntes, resúmenes, dudas o esquemas…">${esc(p.body)}</textarea>
-  <div class="libfoot"><span>${p.tema!=null?`Vinculada a ${SOLO?lbl(p.tema):`<a href="#tema-${p.tema}" data-lib="goto">${lbl(p.tema)}</a>`} · <a href="#" data-lib="unlink">quitar</a>`:(!SOLO&&tn?`<a href="#" data-lib="link">Vincular a ${lbl(+tn[1])}</a>`:"Página libre")}</span><span id="libinfo">${words} palabras · guardado</span></div></div>`;
+  <div class="libfoot"><span>${p.tema!=null?`Vinculada a ${SOLO?lblF(p.tema):`<a href="#tema-${p.tema}" data-lib="goto">${lblF(p.tema)}</a>`} · <a href="#" data-lib="unlink">quitar</a>`:(!SOLO&&tn?`<a href="#" data-lib="link">Vincular a ${lblF(+tn[1])}</a>`:"Página libre")}</span><span id="libinfo">${words} palabras · guardado</span></div></div>`;
 }
 function openLib(){
   if(!SOLO&&st.cfg.libMode==="window"&&API&&API.openLib){API.openLib(st.cfg.libTop);return}
@@ -1449,7 +1474,7 @@ libEl.addEventListener("input",e=>{
   const p=curPage();
   if(e.target.id==="libbody")p.body=e.target.value;else if(e.target.id==="libtitle")p.title=e.target.value;else return;
   p.upd=Date.now();saveLib();const i=document.getElementById("libinfo");if(i)i.textContent=((p.body.trim().match(/\S+/g)||[]).length)+" palabras · guardado";
-  if(e.target.id==="libtitle"){const o=libEl.querySelector(`#libsel option[value="${p.id}"]`);if(o)o.textContent=(p.title||"Sin título")+(p.tema!=null?" · "+lbl(p.tema):"")}
+  if(e.target.id==="libtitle"){const o=libEl.querySelector(`#libsel option[value="${p.id}"]`);if(o)o.textContent=(p.title||"Sin título")+(p.tema!=null?" · "+lblF(p.tema):"")}
 });
 libEl.addEventListener("change",e=>{
   if(e.target.id==="libsel"){lib.cur=e.target.value;saveLib();renderLib()}
@@ -1460,7 +1485,7 @@ libEl.addEventListener("click",e=>{
   if(a!=="goto")e.preventDefault();
   if(a==="close")closeLib();
   if(a==="win"){closeLib();API.openLib(st.cfg.libTop)}
-  if(a==="new"){const tn=/^tema-(\d+)$/.exec(cur.v||"");const np={id:uid(),title:tn&&!SOLO?lbl(+tn[1])+". "+byN(+tn[1]).t:"Página nueva",body:"",tema:tn&&!SOLO?+tn[1]:null,upd:Date.now()};lib.pages.push(np);lib.cur=np.id;saveLib();renderLib();document.getElementById("libtitle").select()}
+  if(a==="new"){const tn=/^tema-(\d+)$/.exec(cur.v||"");const np={id:uid(),title:tn&&!SOLO?lblF(+tn[1])+". "+byN(+tn[1]).t:"Página nueva",body:"",tema:tn&&!SOLO?+tn[1]:null,upd:Date.now()};lib.pages.push(np);lib.cur=np.id;saveLib();renderLib();document.getElementById("libtitle").select()}
   if(a==="del"){if(b.dataset.sure){lib.pages=lib.pages.filter(x=>x.id!==p.id);if(!lib.pages.length)lib.pages.push({id:uid(),title:"Mi libreta",body:"",tema:null,upd:Date.now()});lib.cur=lib.pages[0].id;saveLib();renderLib()}else{b.dataset.sure="1";b.textContent="¿Seguro? Pulsa otra vez";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Borrar"}},3000)}}
   if(a==="link"){const tn=/^tema-(\d+)$/.exec(cur.v||"");if(tn){p.tema=+tn[1];saveLib();renderLib()}}
   if(a==="unlink"){p.tema=null;saveLib();renderLib()}
@@ -1486,6 +1511,97 @@ async function importBackup(){
   if(!o||o.app!=="temario-presidencia"||!o.datos||typeof o.datos!=="object"){toast("Ese archivo no es una copia de Temario Presidencia.");return}
   const ov=overlay(`<h2>¿Recuperar esta copia?</h2><p>Copia del ${esc(new Date(o.fecha).toLocaleString("es-ES"))}. Sustituirá tu progreso, notas, tarjetas, marcadores y libreta actuales.</p><div class="row"><button type="button" class="b2" data-u="no">Cancelar</button><button type="button" class="b1" data-u="yes">Recuperar</button></div>`);
   ov.addEventListener("click",e=>{const b=e.target.closest("[data-u]");if(!b)return;if(b.dataset.u==="yes"){try{localStorage.setItem("temario-pres",JSON.stringify(o.datos));if(o.libreta)localStorage.setItem(LIBKEY,JSON.stringify(o.libreta))}catch(err){}location.reload()}closeOv()});
+}
+
+// ================= Tu cuenta: progreso público en GitHub =================
+// Cualquiera puede descargar el progreso de un usuario; solo su dueño puede cambiarlo (llave de GitHub cifrada con su contraseña).
+let cloud=null,cloudBusy=false,cloudLastSent="",cloudFound=null;
+const cloudPayload=()=>{
+  const dom=T.filter(x=>sOf(x.n)===2).length,cur2=T.filter(x=>sOf(x.n)===1).length,min=Object.values(st.log).reduce((a,b)=>a+b,0);
+  const tests=Object.keys(st.tests||{}).length,leidos=Object.keys(st.c).filter(k=>/^a\d+-\d+$/.test(k)&&st.c[k]).length;
+  return {app:"temario-presidencia",v:1,usuario:cloud&&cloud.user,fecha:new Date().toISOString(),version:VERSION,
+    resumen:{dominados:dom,enCurso:cur2,totalTemas:T.length,minutos:min,racha:streak(),tests,apartadosLeidos:leidos},
+    datos:st,libreta:cloud&&cloud.lib?lib:null};
+};
+const cloudKeyOf=()=>JSON.stringify([st,cloud&&cloud.lib?lib:null]);
+async function cloudRefresh(){if(!DESK)return null;try{cloud=await API.cloudStatus()}catch(e){cloud=null}return cloud}
+function askPassword(){return new Promise(res=>{
+  const o=overlay(`<h2>Escribe tu contraseña</h2><p>Hace falta para guardar tu progreso en GitHub. Se recuerda hasta que cierres la app.</p><form id="pwf"><input class="f" id="pwin" type="password" autocomplete="current-password" placeholder="Contraseña" style="width:100%"><p class="ts" id="pwerr" style="color:var(--red,#b3261e)"></p><div class="row"><button type="button" class="b2" data-u="no">Cancelar</button><button type="submit" class="b1">Desbloquear</button></div></form>`);
+  const inp=o.querySelector("#pwin");setTimeout(()=>inp.focus(),30);
+  o.querySelector("[data-u=no]").onclick=()=>{closeOv();res(false)};
+  o.querySelector("#pwf").onsubmit=async e=>{e.preventDefault();try{cloud=await API.cloudUnlock(inp.value);closeOv();res(true)}catch(err){o.querySelector("#pwerr").textContent=err.message.replace(/^Error.*?: /,"");inp.select()}};
+})}
+async function cloudUpload(silent){
+  if(!DESK||cloudBusy)return false;await cloudRefresh();
+  if(!cloud||!cloud.user||!cloud.linked){if(!silent){location.hash="ajustes";toast("Primero configura tu cuenta en Ajustes.")}return false}
+  if(!cloud.unlocked){if(silent)return false;if(!await askPassword())return false}
+  cloudBusy=true;flushSync();
+  try{const key=cloudKeyOf();cloud=await API.cloudUpload(JSON.stringify(cloudPayload(),null,1));cloudLastSent=key;if(!silent)toast("Progreso guardado en GitHub como «"+cloud.user+"».");return true}
+  catch(e){if(/LOCKED/.test(e.message)){cloudBusy=false;if(!silent&&await askPassword())return cloudUpload(false);return false}if(!silent)toast(e.message);return false}
+  finally{cloudBusy=false;if(cur.v==="ajustes")renderCloud()}
+}
+// Subida automática: cada 10 minutos si hay cambios y la cuenta está desbloqueada
+if(API)setInterval(async()=>{await cloudRefresh();if(cloud&&cloud.auto&&cloud.unlocked&&cloud.user&&cloudKeyOf()!==cloudLastSent)cloudUpload(true)},600000);
+const fmtWhen=iso=>iso?new Date(iso).toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"}):"nunca";
+function cloudFoundHtml(){
+  const f=cloudFound;if(!f)return "";
+  if(f.none)return `<p class="ts">No hay ningún usuario «${esc(f.name)}» con progreso guardado.</p>`;
+  const r=f.o.resumen||{},h=Math.floor((r.minutos||0)/60),m=(r.minutos||0)%60;
+  return `<div class="cloudcard"><h3>${esc(f.o.usuario||f.name)}</h3><p class="ts">Guardado el ${esc(fmtWhen(f.o.fecha))} · versión ${esc(f.o.version||"?")}</p>
+  <ul class="plain"><li><strong>${r.dominados||0}</strong> temas dominados y <strong>${r.enCurso||0}</strong> en curso de ${r.totalTemas||T.length}</li><li><strong>${r.apartadosLeidos||0}</strong> apartados del Tema 0 leídos</li><li><strong>${h} h ${m} min</strong> de estudio · racha de ${r.racha||0} días</li><li><strong>${r.tests||0}</strong> tests de bloque hechos</li></ul>
+  <div class="row" style="justify-content:flex-start"><button type="button" class="b1" data-cl="load">Cargar este progreso en mi app</button><button type="button" class="b2" data-cl="savefile">Guardar como archivo</button></div></div>`;
+}
+async function renderCloud(){
+  const box=document.getElementById("cloudsec");if(!box)return;
+  await cloudRefresh();if(!cloud){box.innerHTML="";return}
+  const c=cloud;
+  const acct=!c.user?`<p>Elige un nombre de usuario. Será público: con él cualquiera puede descargar tu progreso.</p><form class="row" data-clform="user" style="justify-content:flex-start"><input class="f" name="n" placeholder="Por ejemplo, Alegon" maxlength="30" autocomplete="off"><button class="b1">Guardar nombre</button></form>`
+   :`<p>Tu usuario es <strong>${esc(c.user)}</strong>. <a href="#" data-cl="rename">Cambiar</a></p>`;
+  const link=!c.user?"":!c.linked?`<h3>Conectar para poder guardar</h3>
+   <p>Para que solo tú puedas cambiar tu progreso, la app usa una llave de GitHub que solo sirve para este repositorio. Se guarda en este ordenador cifrada con tu contraseña. Solo hay que hacerlo una vez:</p>
+   <ol class="plain steps"><li>Pulsa <a href="#" data-cl="tokpage">Crear la llave en GitHub</a> (entra con tu cuenta <strong>alegon-cpu</strong>).</li><li>En <em>Repository access</em> elige <strong>Only select repositories</strong> y marca <strong>Temario-Presidencia-App</strong>.</li><li>En <em>Permissions › Repository permissions</em> pon <strong>Contents</strong> en <strong>Read and write</strong> (si no viene puesto ya).</li><li>Pulsa <strong>Generate token</strong>, copia la llave (empieza por <code>github_pat_</code>) y pégala aquí.</li><li>Elige una contraseña. Te la pedirá la app al guardar. No uses ninguna que hayas escrito en un chat.</li></ol>
+   <form data-clform="link" class="cloudform"><input class="f" name="t" type="password" placeholder="Llave de GitHub (github_pat_…)" autocomplete="off"><input class="f" name="p" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="new-password"><input class="f" name="p2" type="password" placeholder="Repite la contraseña" autocomplete="new-password"><button class="b1">Conectar</button></form>`
+   :`<p>${c.unlocked?"🔓 Desbloqueado: puedes guardar hasta que cierres la app.":"🔒 Bloqueado: te pedirá la contraseña al guardar."} Último guardado: <strong>${esc(fmtWhen(c.last))}</strong>.</p>
+   <div class="row" style="justify-content:flex-start"><button type="button" class="b1" data-cl="up">Subir mi progreso ahora</button>${c.unlocked?`<button type="button" class="b2" data-cl="lock">Bloquear</button>`:`<button type="button" class="b2" data-cl="unlock">Desbloquear</button>`}<button type="button" class="b2" data-cl="view">Ver en GitHub</button><button type="button" class="b2" data-cl="unlink">Desconectar</button></div>
+   <label class="sw"><input type="checkbox" data-clopt="auto" ${c.auto?"checked":""}><span><strong>Subir automáticamente cada 10 minutos</strong><br><span class="ts">Si hay cambios y la cuenta está desbloqueada.</span></span></label>
+   <label class="sw"><input type="checkbox" data-clopt="lib" ${c.lib?"checked":""}><span><strong>Incluir la libreta</strong><br><span class="ts">Ojo: todo lo que subes lo puede leer cualquiera.</span></span></label>`;
+  box.innerHTML=`<h2>Tu cuenta y progreso en GitHub</h2>${acct}${link}
+   <h3>Descargar el progreso de un usuario</h3><p class="ts">Sirve para recuperar tu progreso en otro ordenador o ver el de otra persona.</p>
+   <form class="row" data-clform="find" style="justify-content:flex-start"><input class="f" name="n" placeholder="Nombre de usuario" value="${esc(cloudFound?cloudFound.name:c.user||"")}" maxlength="30" autocomplete="off" list="cloudusers"><datalist id="cloudusers"></datalist><button class="b1">Buscar</button><button type="button" class="b2" data-cl="list">Ver usuarios</button></form>
+   <div id="cloudfound">${cloudFoundHtml()}</div>`;
+}
+view.addEventListener("submit",async e=>{
+  const f=e.target.closest("[data-clform]");if(!f)return;e.preventDefault();const k=f.dataset.clform,v=n=>(f.elements[n]&&f.elements[n].value)||"";
+  try{
+    if(k==="user"){cloud=await API.cloudSetUser(v("n"));toast("Usuario guardado: "+cloud.user);renderCloud()}
+    if(k==="link"){if(v("p")!==v("p2")){toast("Las dos contraseñas no coinciden.");return}f.querySelector("button").disabled=true;toast("Comprobando la llave…");cloud=await API.cloudLink({token:v("t"),password:v("p")});toast("Conectado. Subiendo tu progreso…");await cloudUpload(false)}
+    if(k==="find"){const n=v("n").trim();if(!n)return;const txt=await API.cloudDownload(n);if(txt===null){cloudFound={name:n,none:true}}else{let o;try{o=JSON.parse(txt)}catch(err){throw new Error("Ese progreso está dañado.")}if(!o||o.app!=="temario-presidencia"||!o.datos)throw new Error("Ese archivo no es un progreso de Temario Presidencia.");cloudFound={name:n,o}}document.getElementById("cloudfound").innerHTML=cloudFoundHtml()}
+  }catch(err){toast(err.message);const b=f.querySelector("button");if(b)b.disabled=false}
+});
+view.addEventListener("change",async e=>{const o=e.target.dataset&&e.target.dataset.clopt;if(!o)return;try{cloud=await API.cloudSetOpts({[o]:e.target.checked})}catch(err){toast(err.message)}});
+view.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-cl]");if(!b)return;e.preventDefault();const a=b.dataset.cl;
+  try{
+    if(a==="tokpage")API.cloudTokenPage();
+    if(a==="up")cloudUpload(false);
+    if(a==="unlock"){if(await askPassword()){toast("Desbloqueado.");renderCloud()}}
+    if(a==="lock"){cloud=await API.cloudLock();renderCloud()}
+    if(a==="view")window.open(`https://github.com/${cloud.repo}/blob/${cloud.branch}/usuarios/${encodeURIComponent(cloud.user)}.json`);
+    if(a==="rename"){cloud=await API.cloudStatus();const o=overlay(`<h2>Cambiar de usuario</h2><p>Tu progreso se guardará con el nombre nuevo. El antiguo se queda en GitHub como estaba.</p><form id="rnf"><input class="f" id="rnin" value="${esc(cloud.user)}" maxlength="30" style="width:100%"><div class="row"><button type="button" class="b2" data-u="no">Cancelar</button><button class="b1">Guardar</button></div></form>`);o.querySelector("[data-u=no]").onclick=closeOv;o.querySelector("#rnf").onsubmit=async ev=>{ev.preventDefault();try{cloud=await API.cloudSetUser(o.querySelector("#rnin").value);closeOv();renderCloud();toast("Ahora eres «"+cloud.user+"».")}catch(err){toast(err.message)}}}
+    if(a==="unlink"){const o=overlay(`<h2>¿Desconectar la llave?</h2><p>Se borra la llave cifrada de este ordenador. Tu progreso en GitHub no se toca y lo podrás seguir descargando. Para volver a guardar tendrás que pegar una llave otra vez.</p><div class="row"><button type="button" class="b2" data-u="no">Cancelar</button><button type="button" class="b1" data-u="yes">Desconectar</button></div>`);o.addEventListener("click",async ev=>{const x=ev.target.closest("[data-u]");if(!x)return;if(x.dataset.u==="yes"){cloud=await API.cloudUnlink();renderCloud()}closeOv()})}
+    if(a==="list"){const l=await API.cloudList();document.getElementById("cloudusers").innerHTML=l.map(n=>`<option value="${esc(n)}">`).join("");toast(l.length?"Usuarios: "+l.join(", "):"Todavía no hay ningún usuario guardado.")}
+    if(a==="savefile"&&cloudFound&&cloudFound.o){const o=cloudFound.o;const f=await API.backupSave(JSON.stringify({app:"temario-presidencia",v:1,fecha:o.fecha,datos:o.datos,libreta:o.libreta||null},null,1));if(f)toast("Guardado en "+f)}
+    if(a==="load"&&cloudFound&&cloudFound.o){const o=cloudFound.o;const ov=overlay(`<h2>¿Cargar el progreso de ${esc(o.usuario||cloudFound.name)}?</h2><p>Sustituirá tu progreso, notas, subrayados, tarjetas y marcadores actuales${o.libreta?" y tu libreta":""}. Antes se guarda una copia automática de lo que tienes ahora en la carpeta «Copias».</p><div class="row"><button type="button" class="b2" data-u="no">Cancelar</button><button type="button" class="b1" data-u="yes">Cargar</button></div>`);
+      ov.addEventListener("click",ev=>{const x=ev.target.closest("[data-u]");if(!x)return;if(x.dataset.u==="yes"){flushSync();try{API.dataSaveSync(JSON.stringify(st))}catch(err){}const d=Object.assign({},o.datos);d.tabs=st.tabs;d.tab=st.tab;d.cfg=Object.assign({},st.cfg);try{localStorage.setItem("temario-pres",JSON.stringify(d));API.dataSaveSync(JSON.stringify(d));if(o.libreta){localStorage.setItem(LIBKEY,JSON.stringify(o.libreta));API.libSaveSync(JSON.stringify(o.libreta))}}catch(err){}location.reload()}closeOv()})}
+  }catch(err){toast(err.message)}
+});
+// Primera vez: pedir el nombre de usuario
+async function cloudFirstRun(){
+  if(!DESK||st.cloudAsked)return;await cloudRefresh();if(!cloud||cloud.user){st.cloudAsked=1;save();return}
+  const o=overlay(`<h2>¿Cómo te llamas?</h2><p>Elige un nombre de usuario. Con él podrás guardar tu progreso en GitHub y recuperarlo en cualquier ordenador. Es público: cualquiera podrá descargar tu progreso, pero solo tú podrás cambiarlo, con tu contraseña.</p><form id="fuf"><input class="f" id="fuin" placeholder="Por ejemplo, Alegon" maxlength="30" style="width:100%" autocomplete="off"><div class="row"><button type="button" class="b2" data-u="no">Ahora no</button><button class="b1">Seguir</button></div></form>`);
+  st.cloudAsked=1;save();setTimeout(()=>o.querySelector("#fuin").focus(),30);
+  o.querySelector("[data-u=no]").onclick=closeOv;
+  o.querySelector("#fuf").onsubmit=async e=>{e.preventDefault();try{cloud=await API.cloudSetUser(o.querySelector("#fuin").value);closeOv();toast("¡Hola, "+cloud.user+"! Para guardar en GitHub, termina en Ajustes › Tu cuenta.")}catch(err){toast(err.message)}};
 }
 
 // ================= Parte de programa de escritorio =================
@@ -1575,7 +1691,7 @@ function palette(q){
   const draw=()=>{
     const v=norm(inp.value.trim()),words=v.split(/\s+/).filter(Boolean);
     const match=t=>words.every(w=>t.includes(w));
-    const temas=T.filter(x=>!v||match(norm(x.n+" "+x.t+" "+x.d+" "+x.b.name))).slice(0,v?30:8).map(x=>({k:"tema",l:`${lbl(x.n)}. ${x.t}`,s:x.b.id==="0"?"Vida adulta":x.b.k+" · "+x.b.name,c:x.b.c,h:"tema-"+x.n}));
+    const temas=T.filter(x=>!v||match(norm(lblF(x.n)+" "+x.n+" "+x.t+" "+x.d+" "+x.b.name))).slice(0,v?30:8).map(x=>({k:"tema",l:`${lblF(x.n)}. ${x.t}`,s:x.b.id==="0"?"Vida adulta":x.b.k+" · "+x.b.name,c:x.b.c,h:"tema-"+x.n}));
     const acts=ACTIONS.filter(a=>!v||match(norm(a[0]))).slice(0,v?10:6).map(a=>({k:"act",l:a[0],s:"Acción",f:a[1]}));
     const C0=TC(0),aps=v&&C0?A0.flatMap(g=>g[1]).filter(it=>match(norm(it[0]+" "+it[1]+" "+it[2]+" "+(C0.ap[it[0]]||"")))).slice(0,8).map(it=>({k:"ap",l:`${it[0]} ${it[1]}`,s:"Tema 0 · apartado",c:B[0].c,h:"tema-0",ap:apId(it[0])})):[];
     const pages=v?lib.pages.filter(p=>match(norm(p.title+" "+p.body))).slice(0,5).map(p=>({k:"lib",l:p.title||"Sin título",s:"Página de la libreta",id:p.id})):[];
@@ -1595,14 +1711,14 @@ function openAp(id){if(!st.seen[0]){st.seen[0]=1;save()}if(cur.v==="tema-0"&&doc
 // ---------- Exportar, imprimir y CSV ----------
 function buildDoc(w){
   const sec=[],fecha=new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
-  if(w.lib)sec.push({h:"Libreta",items:[...lib.pages].sort((a,b)=>(a.tema??999)-(b.tema??999)).map(p=>({h:(p.title||"Sin título")+(p.tema!=null?` (${lbl(p.tema)})`:""),p:[p.body||"(vacía)"]}))});
-  if(w.notes){const its=[];for(const x of T){const n=st.n[x.n],f=st.fey[x.n];if(n||f)its.push({h:`${lbl(x.n)}. ${x.t}`,p:[...(n?["Notas:\n"+n]:[]),...(f?["Explicado sin mirar:\n"+f]:[])]})}sec.push({h:"Notas de los temas",items:its.length?its:[{p:["Todavía no has escrito notas en los temas."]}]})}
-  if(w.cards){const its=[];for(const x of T){const cs=st.cards[x.n];if(cs&&cs.length)its.push({h:`${lbl(x.n)}. ${x.t}`,p:cs.map(c=>"P: "+c.q+"\nR: "+(c.a||"—"))})}sec.push({h:"Tarjetas de memoria",items:its.length?its:[{p:["Todavía no tienes tarjetas."]}]})}
+  if(w.lib)sec.push({h:"Libreta",items:[...lib.pages].sort((a,b)=>(a.tema??999)-(b.tema??999)).map(p=>({h:(p.title||"Sin título")+(p.tema!=null?` (${lblF(p.tema)})`:""),p:[p.body||"(vacía)"]}))});
+  if(w.notes){const its=[];for(const x of T){const n=st.n[x.n],f=st.fey[x.n];if(n||f)its.push({h:`${lblF(x.n)}. ${x.t}`,p:[...(n?["Notas:\n"+n]:[]),...(f?["Explicado sin mirar:\n"+f]:[])]})}sec.push({h:"Notas de los temas",items:its.length?its:[{p:["Todavía no has escrito notas en los temas."]}]})}
+  if(w.cards){const its=[];for(const x of T){const cs=st.cards[x.n];if(cs&&cs.length)its.push({h:`${lblF(x.n)}. ${x.t}`,p:cs.map(c=>"P: "+c.q+"\nR: "+(c.a||"—"))})}sec.push({h:"Tarjetas de memoria",items:its.length?its:[{p:["Todavía no tienes tarjetas."]}]})}
   if(w.prog){sec.push({h:"Progreso del temario",items:B.map(b=>({h:(b.id==="0"?"":b.k+". ")+b.name,p:[b.t.map(x=>`${x[0]}. ${x[1]}: ${SN[sOf(x[0])]}`).join("\n")]}))})}
   return {title:"Temario Presidencia",sub:"Apuntes exportados el "+fecha,file:"Apuntes Temario Presidencia "+new Date().toISOString().slice(0,10),sections:sec};
 }
 const csvCell=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
-function cardsCsv(){const rows=[["Pregunta","Respuesta","Tema"]];for(const x of T)for(const c of st.cards[x.n]||[])rows.push([c.q,c.a,`${lbl(x.n)}. ${x.t}`]);return rows.map(r=>r.map(csvCell).join(";")).join("\r\n")}
+function cardsCsv(){const rows=[["Pregunta","Respuesta","Tema"]];for(const x of T)for(const c of st.cards[x.n]||[])rows.push([c.q,c.a,`${lblF(x.n)}. ${x.t}`]);return rows.map(r=>r.map(csvCell).join(";")).join("\r\n")}
 function exportDialog(fmt){
   if(!DESK){toast("Exportar a PDF o Word solo está en la app de escritorio.");return}
   const nc=allCards().length;
@@ -1671,7 +1787,7 @@ if(DESK){
     if(d.act==="lib")openLib();
     if(d.act==="palette")palette();
     if(d.act==="search")palette(d.text);
-    if(d.act==="tolib"){openLib();const p=curPage(),tn=/^tema-(\d+)$/.exec(cur.v||"");p.body=(p.body?p.body.replace(/\s*$/,"")+"\n\n":"")+"«"+d.text+"»"+(tn?` (${lbl(+tn[1])})`:"")+"\n";p.upd=Date.now();saveLib();renderLib();const ta=document.getElementById("libbody");if(ta){ta.focus();ta.selectionStart=ta.selectionEnd=ta.value.length;ta.scrollTop=ta.scrollHeight}toast("Añadido a la libreta.")}
+    if(d.act==="tolib"){openLib();const p=curPage(),tn=/^tema-(\d+)$/.exec(cur.v||"");p.body=(p.body?p.body.replace(/\s*$/,"")+"\n\n":"")+"«"+d.text+"»"+(tn?` (${lblF(+tn[1])})`:"")+"\n";p.upd=Date.now();saveLib();renderLib();const ta=document.getElementById("libbody");if(ta){ta.focus();ta.selectionStart=ta.selectionEnd=ta.value.length;ta.scrollTop=ta.scrollHeight}toast("Añadido a la libreta.")}
   });
 }
 document.getElementById("appmenu")?.addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect();if(DESK)API.appMenu(r.left,r.bottom+4)});
@@ -1717,7 +1833,7 @@ function route(){
   const mt=/^test-(\d+)-(\d+)$/.exec(h);if(!mt)tst=null;
   {const t=curTab();if(t)t.h=m||mt||VIEWS[h]?h:"inicio";}
   view.innerHTML=m?vTema(+m[1]):mt?vTest(+mt[1],+mt[2]):VIEWS[h]?VIEWS[h]():(cur.v="inicio",vHome());
-  enhanceBook();
+  enhanceBook();if(cur.v==="ajustes")renderCloud();
   drawNav();drawTree();side.classList.remove("open");
   mainEl.scrollTop=pendingY!=null?pendingY:0;pendingY=null;
   if(cur.v==="inicio")drawHemi();else if(ro){ro.disconnect();ro=null}
@@ -1725,7 +1841,7 @@ function route(){
   drawTabs();view.classList.remove("enter");void view.offsetWidth;view.classList.add("enter");
   trackLast();
 }
-function rerender(){const y=mainEl.scrollTop;const opn=[...view.querySelectorAll("details[open][id]")].map(d=>d.id);const m=/^tema-(\d+)$/.exec(cur.v),mt=/^test-(\d+)-(\d+)$/.exec(cur.v);view.innerHTML=m?vTema(+m[1]):mt?vTest(+mt[1],+mt[2]):VIEWS[cur.v]?VIEWS[cur.v]():vHome();for(const id of opn){const d=document.getElementById(id);if(d)d.open=true}mainEl.scrollTop=y;enhanceBook();mainEl.scrollTop=y;drawTree();drawNav()}
+function rerender(){const y=mainEl.scrollTop;const opn=[...view.querySelectorAll("details[open][id]")].map(d=>d.id);const m=/^tema-(\d+)$/.exec(cur.v),mt=/^test-(\d+)-(\d+)$/.exec(cur.v);view.innerHTML=m?vTema(+m[1]):mt?vTest(+mt[1],+mt[2]):VIEWS[cur.v]?VIEWS[cur.v]():vHome();for(const id of opn){const d=document.getElementById(id);if(d)d.open=true}mainEl.scrollTop=y;enhanceBook();if(cur.v==="ajustes")renderCloud();mainEl.scrollTop=y;drawTree();drawNav()}
 window.addEventListener("hashchange",route);
 document.getElementById("q").addEventListener("input",drawTree);
 document.getElementById("menu").addEventListener("click",()=>side.classList.toggle("open"));
@@ -1751,7 +1867,7 @@ view.addEventListener("click",e=>{
   const lk=e.target.closest("[data-lib-open]");if(lk){e.preventDefault();openLib();return}
   const aa=e.target.closest("[data-apall]");if(aa){view.querySelectorAll("details[id^=ap-]").forEach(d=>d.open=aa.dataset.apall==="1");return}
   const qa=e.target.closest("[data-quizall]");if(qa){view.querySelectorAll("details.qz").forEach(d=>d.open=qa.dataset.quizall==="1");return}
-  const tc=e.target.closest("[data-t0cards]");if(tc){const C=TC(0);if(!C)return;const arr=st.cards[0]=st.cards[0]||[],have=new Set(arr.map(c=>c.q));let k=0;for(const [q,a] of C.tarjetas)if(!have.has(q)){arr.push({id:uid(),q,a,due:today(),iv:0,ef:2.5});k++}save();rerender();toast(k+" tarjetas añadidas a tu repaso.");return}
+  const tc=e.target.closest("[data-t0cards]");if(tc){const tn=+tc.dataset.t0cards||0,C=TC(tn);if(!C)return;const arr=st.cards[tn]=st.cards[tn]||[],have=new Set(arr.map(c=>c.q));let k=0;for(const [q,a] of C.tarjetas)if(!have.has(q)){arr.push({id:uid(),q,a,due:today(),iv:0,ef:2.5});k++}save();rerender();toast(k+" tarjetas añadidas a tu repaso.");return}
 });
 view.addEventListener("change",e=>{
   if(e.target.name==="libmode"){st.cfg.libMode=e.target.value;save();return}
@@ -1769,7 +1885,7 @@ view.addEventListener("input",e=>{
   await loadFromFolder();await loadSys();
   if(SOLO){document.body.classList.add("solo");document.title="Libreta · Temario Presidencia";libEl.classList.add("open");renderLib();return}
   const t=curTab();if(t&&!location.hash){pendingY=t.y||0;history.replaceState(null,"","#"+t.h)}
-  route();initUpd();pushStatus();checkReminder();setInterval(()=>{pushStatus();checkReminder()},60000);
+  route();initUpd();pushStatus();checkReminder();setTimeout(cloudFirstRun,1200);setInterval(()=>{pushStatus();checkReminder()},60000);
   document.body.classList.add("ready");
 })();
 

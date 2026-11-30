@@ -38,6 +38,18 @@ contextBridge.exposeInMainWorld('api', {
   showFile: f => call('file:show', f),
   backupSave: json => call('backup:save', json),
   backupOpen: () => call('backup:open'),
+  // Cuenta y progreso en GitHub
+  cloudStatus: () => call('cloud:status'),
+  cloudSetUser: n => call('cloud:setUser', n),
+  cloudSetOpts: o => call('cloud:setOpts', o),
+  cloudLink: o => call('cloud:link', o),
+  cloudUnlock: pw => call('cloud:unlock', pw),
+  cloudLock: () => call('cloud:lock'),
+  cloudUnlink: () => call('cloud:unlink'),
+  cloudUpload: json => call('cloud:upload', json),
+  cloudDownload: n => call('cloud:download', n),
+  cloudList: () => call('cloud:list'),
+  cloudTokenPage: () => call('cloud:tokenPage'),
   testExport: (fmt, doc) => call('test:export', fmt, doc),
   testExportHtml: o => call('test:exportHtml', o)
 });

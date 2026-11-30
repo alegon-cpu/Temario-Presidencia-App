@@ -78,4 +78,32 @@ assert.deepStrictEqual(uniq, Array.from({ length: 115 }, (_, i) => i));
   for (const [t, d] of C.terminos) assert.ok(t && d && !t.includes('/'), 'término mal: ' + t);
 }
 
+// 9. Bloque I · Tema 1: 32 apartados en 9 partes, tests por parte y glosario
+{
+  const win = {}, files = [...html.matchAll(/<script src="(temas\/[^"]+)"><\/script>/g)].map(m => m[1]);
+  for (const f of files) vm.runInNewContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), { window: win }, { filename: f });
+  const C = win.TEMARIO[1];
+  assert.ok(C && C.parts, 'falta el Tema 1');
+  const codes = C.parts.flatMap(g => g[1].map(it => it[0]));
+  assert.strictEqual(codes.length, 32, 'apartados del Tema 1: ' + codes.length);
+  assert.strictEqual(new Set(codes).size, 32);
+  for (const c of codes) {
+    assert.ok(/^1\.\d+$/.test(c), 'código raro ' + c);
+    assert.ok(C.ap[c] && C.ap[c].length > 2000, 'falta o es corto el apartado ' + c + ' (' + (C.ap[c] || '').length + ')');
+    assert.ok(/#### Comprueba que lo entiendes/.test(C.ap[c]), 'sin comprobación: ' + c);
+  }
+  assert.strictEqual(Object.keys(C.ap).length, 32);
+  assert.strictEqual(C.tests.length, C.parts.length, 'un test por parte');
+  C.tests.forEach(([name, qs], i) => {
+    assert.strictEqual(name, C.parts[i][0], 'nombre del test ' + i);
+    assert.strictEqual(qs.length, 12, 'preguntas en ' + name);
+    for (const q of qs) { assert.ok(q.q && q.e && q.o.length === 4 && q.o.every(Boolean), 'pregunta incompleta: ' + q.q); assert.strictEqual(new Set(q.o).size, 4, 'opciones repetidas: ' + q.q); }
+  });
+  assert.strictEqual(C.resumen.length, 5);
+  assert.ok(C.glosario.length >= 50 && C.terminos.length >= 40 && C.preguntas.length >= 20 && C.tarjetas.length >= 30);
+  assert.ok(!/`/.test(Object.values(C.ap).join('')), 'comilla invertida en el contenido');
+  const words = Object.values(C.ap).join(' ').split(/\s+/).length;
+  console.log('Tema 1: ' + words + ' palabras en ' + codes.length + ' apartados');
+}
+
 console.log('Pruebas OK (versión ' + pkg.version + ')');
