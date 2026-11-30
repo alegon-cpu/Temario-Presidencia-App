@@ -1,0 +1,70 @@
+{
+ "app": "temario-presidencia",
+ "v": 1,
+ "usuario": "Alegon",
+ "fecha": "2026-11-30T08:27:44.352Z",
+ "version": "2.5.0",
+ "resumen": {
+  "dominados": 0,
+  "enCurso": 0,
+  "totalTemas": 115,
+  "minutos": 0,
+  "racha": 0,
+  "tests": 0,
+  "apartadosLeidos": 0
+ },
+ "datos": {
+  "s": {},
+  "c": {},
+  "n": {},
+  "cfg": {
+   "autoUpdate": true,
+   "libMode": "overlay",
+   "libTop": true,
+   "work": 25,
+   "brk": 5,
+   "remind": false,
+   "remindAt": "19:00",
+   "theme": "system"
+  },
+  "bm": [],
+  "cards": {},
+  "rev": {},
+  "log": {},
+  "fey": {},
+  "mk": {},
+  "hl": {},
+  "seen": {
+   "0": 1,
+   "1": 1
+  },
+  "pos": {
+   "0": {
+    "ap": "ap-0-1",
+    "f": 0.18
+   },
+   "1": {
+    "ap": "ap-1-2",
+    "f": 0.31
+   }
+  },
+  "tests": {},
+  "tabs": [
+   {
+    "id": "mx305df4jkh0",
+    "h": "ajustes",
+    "y": 4587
+   }
+  ],
+  "tab": "mx305df4jkh0",
+  "cloudAsked": 1,
+  "last": {
+   "h": "tema-0",
+   "y": 0,
+   "t": "Tema 0. La vida adulta desde cero",
+   "sec": "",
+   "d": 1796027126086
+  }
+ },
+ "libreta": null
+}
