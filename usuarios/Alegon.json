@@ -2,7 +2,7 @@
  "app": "temario-presidencia",
  "v": 1,
  "usuario": "Alegon",
- "fecha": "2026-11-30T08:27:44.352Z",
+ "fecha": "2026-11-30T15:33:13.874Z",
  "version": "2.5.0",
  "resumen": {
   "dominados": 0,
@@ -14,7 +14,9 @@
   "apartadosLeidos": 0
  },
  "datos": {
-  "s": {},
+  "s": {
+   "114": 0
+  },
   "c": {},
   "n": {},
   "cfg": {
@@ -25,46 +27,423 @@
    "brk": 5,
    "remind": false,
    "remindAt": "19:00",
-   "theme": "system"
+   "theme": "dark"
   },
   "bm": [],
-  "cards": {},
+  "cards": {
+   "0": [
+    {
+     "id": "mx27dgmx0yl2",
+     "q": "¿IVA general?",
+     "a": "21 %",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxbwgm",
+     "q": "¿IVA reducido?",
+     "a": "10 %",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxorss",
+     "q": "¿IVA superreducido?",
+     "a": "4 %",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmx2g0m",
+     "q": "¿Qué es el IGIC?",
+     "a": "El impuesto que sustituye al IVA en Canarias (general del 7 %).",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmx45q7",
+     "q": "¿Primer tramo estatal del IRPF?",
+     "a": "9,5 % hasta 12.450 €",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxb475",
+     "q": "¿Último tramo estatal del IRPF?",
+     "a": "24,5 % por encima de 300.000 €",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmx7gt3",
+     "q": "¿Mínimo personal del IRPF?",
+     "a": "5.550 €",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxi5e7",
+     "q": "¿SMI 2026?",
+     "a": "1.221 € × 14 pagas (17.094 € al año)",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmx04k9",
+     "q": "¿IPREM 2026?",
+     "a": "600 € al mes",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmx2is8",
+     "q": "¿Base máxima de cotización 2026?",
+     "a": "5.101,20 € al mes",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxlhtc",
+     "q": "¿Base mínima de cotización 2026?",
+     "a": "1.424,40 € al mes",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmx7ke4",
+     "q": "¿Cuánto cotiza el trabajador?",
+     "a": "6,50 % de su base",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxaqx8",
+     "q": "¿MEI 2026?",
+     "a": "0,90 % (0,15 % lo pagas tú)",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxz9m7",
+     "q": "¿Cuándo es obligatorio hacer la renta?",
+     "a": "Más de 22.000 € de un pagador o 15.876 € con dos o más",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxw7qz",
+     "q": "¿Cuánto se cobra de paro?",
+     "a": "70 % los 180 primeros días y 60 % después",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxjina",
+     "q": "¿Cuantías del subsidio por desempleo?",
+     "a": "570 € / 540 € / 480 €",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmx1vcm",
+     "q": "¿Plazo para pedir el paro?",
+     "a": "15 días hábiles",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxo78r",
+     "q": "¿Indemnización por despido improcedente?",
+     "a": "33 días por año, máximo 24 mensualidades",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxkg92",
+     "q": "¿Indemnización por despido objetivo?",
+     "a": "20 días por año, máximo 12 mensualidades",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxbyqg",
+     "q": "¿Indemnización por fin de contrato temporal?",
+     "a": "12 días por año",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmx8dop",
+     "q": "¿Plazo para la papeleta de conciliación?",
+     "a": "20 días hábiles",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxjy70",
+     "q": "¿Edad de jubilación en 2026?",
+     "a": "66 años y 10 meses, o 65 con 38 años y 3 meses cotizados",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxhms4",
+     "q": "¿Años mínimos para cobrar pensión?",
+     "a": "15 años",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxdl82",
+     "q": "¿Euríbor de octubre de 2026?",
+     "a": "3,239 %",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxo2ui",
+     "q": "¿Cuánto cubre el Fondo de Garantía de Depósitos?",
+     "a": "100.000 € por persona y banco",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxqifu",
+     "q": "¿Duración mínima de un alquiler?",
+     "a": "5 años (7 si el casero es empresa) + 3 de prórroga tácita",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxtog8",
+     "q": "¿Tope de subida del alquiler hasta 2027?",
+     "a": "2 %",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxr7g2",
+     "q": "¿Garantía legal de un producto nuevo?",
+     "a": "3 años",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmxbw6b",
+     "q": "¿Plazo para devolver una compra online?",
+     "a": "14 días naturales",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    },
+    {
+     "id": "mx27dgmx3la4",
+     "q": "¿Teléfono de ayuda en ciberseguridad?",
+     "a": "017 (INCIBE)",
+     "due": 20789,
+     "iv": 3,
+     "ef": 2.65,
+     "reps": 1
+    }
+   ]
+  },
   "rev": {},
   "log": {},
   "fey": {},
-  "mk": {},
+  "tabs": [
+   {
+    "id": "mx1uvn8i4hhp",
+    "h": "ajustes",
+    "y": 4071
+   }
+  ],
+  "tab": "mx1uvn8i4hhp",
+  "last": {
+   "h": "tema-55",
+   "y": 0,
+   "t": "Tema V.1. Sanidad",
+   "sec": "",
+   "d": 1796052682319
+  },
+  "mk": {
+   "0.1": {
+    "l": 1
+   },
+   "0.2": {
+    "l": 1
+   },
+   "0.3": {
+    "l": 1
+   },
+   "0.4": {
+    "l": 1
+   },
+   "0.5": {
+    "l": 1
+   },
+   "0.6": {
+    "l": 1
+   },
+   "0.7": {
+    "l": 1
+   },
+   "0.8": {
+    "l": 1
+   },
+   "0.9": {
+    "l": 1
+   },
+   "0.10": {
+    "l": 1
+   },
+   "0.11": {
+    "l": 1
+   },
+   "0.12": {
+    "l": 1
+   },
+   "0.13": {
+    "l": 1
+   },
+   "0.14": {
+    "l": 1
+   },
+   "0.15": {
+    "l": 1
+   },
+   "0.16": {
+    "l": 1
+   },
+   "0.17": {
+    "l": 1
+   },
+   "0.18": {
+    "l": 1
+   },
+   "0.19": {
+    "l": 1
+   },
+   "0.20": {
+    "l": 1
+   },
+   "0.21": {
+    "l": 1
+   },
+   "0.22": {
+    "l": 1
+   },
+   "0.23": {
+    "l": 1
+   },
+   "0.24": {
+    "l": 1
+   },
+   "0.25": {
+    "l": 1
+   },
+   "0.26": {
+    "l": 1
+   },
+   "0.27": {
+    "l": 1
+   },
+   "0.28": {
+    "l": 1
+   },
+   "0.29": {
+    "l": 1
+   },
+   "0.30": {
+    "l": 1
+   },
+   "0.31": {
+    "l": 1
+   },
+   "0.32": {
+    "l": 1
+   },
+   "0.33": {
+    "l": 1
+   },
+   "0.34": {
+    "l": 1
+   },
+   "0.35": {
+    "l": 1
+   },
+   "0.36": {
+    "l": 1
+   }
+  },
   "hl": {},
   "seen": {
-   "0": 1,
-   "1": 1
+   "0": 1
   },
   "pos": {
    "0": {
     "ap": "ap-0-1",
-    "f": 0.18
-   },
-   "1": {
-    "ap": "ap-1-2",
-    "f": 0.31
+    "f": 0.85
    }
   },
   "tests": {},
-  "tabs": [
-   {
-    "id": "mx305df4jkh0",
-    "h": "ajustes",
-    "y": 4587
-   }
-  ],
-  "tab": "mx305df4jkh0",
-  "cloudAsked": 1,
-  "last": {
-   "h": "tema-0",
-   "y": 0,
-   "t": "Tema 0. La vida adulta desde cero",
-   "sec": "",
-   "d": 1796027126086
-  }
+  "cloudAsked": 1
  },
  "libreta": null
 }
